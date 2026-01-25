@@ -5,7 +5,7 @@ import { PROJECTS } from '../constants';
 
 const Projects: React.FC = () => {
   return (
-    <section className="min-h-[100dvh] w-screen py-24 bg-neutral dark:bg-dark-bg px-6 transition-colors duration-500 relative">
+    <section className="min-h-dvh w-screen py-24 bg-neutral dark:bg-dark-bg px-6 transition-colors duration-500 relative">
       
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
@@ -32,7 +32,7 @@ const Projects: React.FC = () => {
                   alt={project.title} 
                   className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-60" />
                 <div className="absolute top-4 left-4">
                     <span className="px-3 py-1 bg-black/50 backdrop-blur-md rounded-full text-xs font-bold text-white uppercase tracking-wider border border-white/20">
                     {project.category}
@@ -41,11 +41,11 @@ const Projects: React.FC = () => {
               </div>
               
               {/* Content Section */}
-              <div className="p-6 flex flex-col flex-grow">
+              <div className="p-6 flex flex-col grow">
                 <h3 className="text-xl font-bold text-secondary dark:text-white mb-2">
                   {project.title}
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 flex-grow">
+                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 grow">
                   {project.description}
                 </p>
 

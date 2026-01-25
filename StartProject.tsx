@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { isValidPhoneNumber } from 'react-phone-number-input';
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
+import { PhoneInput } from './components/ui/PhoneInput';
 
 // Tier mapping for display
 const TIER_LABELS: Record<string, string> = {
@@ -53,6 +56,23 @@ export const StartProject: React.FC = () => {
     const newErrors: Record<string, string> = {};
     if (!form.fullName.trim()) newErrors.fullName = 'Required';
     if (!form.email.trim() || !/^\S+@\S+\.\S+$/.test(form.email)) newErrors.email = 'Valid email required';
+    if (form.phone.trim()) {
+      // Validate phone number using libphonenumber-js
+      if (!isValidPhoneNumber(form.phone)) {
+        newErrors.phone = 'Valid phone required';
+      } else {
+        const phoneObj = parsePhoneNumberFromString(form.phone);
+        if (phoneObj) {
+          // Rwanda: +250XXXXXXXXX (12 digits total)
+          if (phoneObj.country === 'RW') {
+            const digits = form.phone.replace(/\D/g, '');
+            if (digits.length !== 12) {
+              newErrors.phone = 'Rwanda numbers must be 12 digits (country code + 9 digits)';
+            }
+          }
+        }
+      }
+    }
     if (!form.role) newErrors.role = 'Required';
     if (!form.projectType) newErrors.projectType = 'Required';
     if (!form.goal) newErrors.goal = 'Required';
@@ -75,10 +95,20 @@ export const StartProject: React.FC = () => {
         Object.keys(data)
           .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
           .join('&');
+
+      // Format phone number to E.164 (with country code) if possible
+      let phoneToSend = form.phone;
+      if (form.phone) {
+        const phoneObj = parsePhoneNumberFromString(form.phone);
+        if (phoneObj) {
+          phoneToSend = phoneObj.number; // E.164 format
+        }
+      }
+
       fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encode({ 'form-name': 'start-project', 'bot-field': '', ...form }),
+        body: encode({ 'form-name': 'start-project', 'bot-field': '', ...form, phone: phoneToSend }),
       })
         .then(() => {
           setSubmitted(true);
@@ -143,7 +173,29 @@ export const StartProject: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Phone</label>
-                <input name="phone" type="tel" value={form.phone} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
+                <PhoneInput
+                  international
+                  defaultCountry="RW"
+                  name="phone"
+                  value={form.phone}
+                  onChange={(value) => {
+                    const raw = value || '';
+                    const digits = raw.replace(/\D/g, '');
+                    // Rwanda: +250XXXXXXXXX (12 digits total)
+                    if (raw.startsWith('+250')) {
+                      if (digits.length <= 12) {
+                        setForm({ ...form, phone: raw });
+                      }
+                    } else {
+                      // Other countries: up to 15 digits (E.164)
+                      if (digits.length <= 15) {
+                        setForm({ ...form, phone: raw });
+                      }
+                    }
+                  }}
+                  className="w-full"
+                />
+                {errors.phone && <div className="text-xs text-red-500 mt-1">{errors.phone}</div>}
               </div>
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Company / project name</label>
@@ -197,6 +249,7 @@ export const StartProject: React.FC = () => {
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Budget range *</label>
                 <select name="budget" value={form.budget} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
                   <option value="">Select budget</option>
+                  <option value="Less than $300">Less than $300</option>
                   <option value="$300–$700">$300–$700</option>
                   <option value="$700–$1,500">$700–$1,500</option>
                   <option value="$1,500–$3,000">$1,500–$3,000</option>
