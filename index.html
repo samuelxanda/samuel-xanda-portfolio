@@ -50,9 +50,10 @@
       html, body {
         margin: 0;
         padding: 0;
-        overflow: hidden; /* Prevent default scrolling */
-        height: 100%;
+        overflow-x: hidden; /* Prevent horizontal scrolling */
+        overflow-y: auto; /* Allow vertical scrolling */
         width: 100%;
+        scroll-behavior: smooth;
       }
       /* Custom Scrollbar for internal panel scrolling */
       .panel-scroll::-webkit-scrollbar {

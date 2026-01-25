@@ -1,0 +1,203 @@
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { SERVICE_CATEGORIES } from './constants';
+
+// Tier mapping for display
+const TIER_LABELS: Record<string, string> = {
+  'biz-1': 'Business Starter',
+  'biz-2': 'Business Growth',
+  'biz-3': 'Business Pro',
+  'found-1': 'Idea Launch (MVP Lite)',
+  'found-2': 'MVP Build',
+  'found-3': 'MVP Plus',
+  'startup-1': 'Product Foundation',
+  'startup-2': 'Product Growth',
+  'startup-3': 'Scale & Maintain',
+};
+
+function getTierLabel(tierId: string | null) {
+  return tierId && TIER_LABELS[tierId] ? TIER_LABELS[tierId] : null;
+}
+
+function useQuery() {
+  return new URLSearchParams(window.location.search);
+}
+
+export const StartProject: React.FC = () => {
+  const query = useQuery();
+  const tierId = query.get('tier');
+  const tierLabel = getTierLabel(tierId);
+
+  // Form state
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    company: '',
+    role: '',
+    projectType: '',
+    goal: '',
+    stage: '',
+    budget: '',
+    timeline: '',
+    notes: '',
+    tier: tierId || '',
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+
+  // Validation
+  function validate() {
+    const newErrors: Record<string, string> = {};
+    if (!form.fullName.trim()) newErrors.fullName = 'Required';
+    if (!form.email.trim() || !/^\S+@\S+\.\S+$/.test(form.email)) newErrors.email = 'Valid email required';
+    if (!form.role) newErrors.role = 'Required';
+    if (!form.projectType) newErrors.projectType = 'Required';
+    if (!form.goal) newErrors.goal = 'Required';
+    if (!form.stage) newErrors.stage = 'Required';
+    if (!form.budget) newErrors.budget = 'Required';
+    if (!form.timeline) newErrors.timeline = 'Required';
+    return newErrors;
+  }
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const newErrors = validate();
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length === 0) {
+      // Placeholder submit handler
+      console.log('Submitted:', form);
+      setSubmitted(true);
+    }
+  }
+
+  // Layout classes reused from ServiceCard
+  return (
+    <div className="w-full min-h-screen flex items-center justify-center bg-dark-bg px-4 py-12 relative">
+      {/* Back to Home link always visible top left */}
+      <a href="/" className="absolute top-6 left-6 text-xs text-zinc-400 hover:text-white bg-zinc-900/80 px-3 py-2 rounded shadow transition-colors font-semibold">← Back to Home</a>
+      <div className="max-w-2xl w-full bg-[#121212] border border-white/5 p-8 md:p-12 rounded-xl shadow-lg">
+        {!submitted ? (
+          <form 
+            onSubmit={handleSubmit} 
+            className="space-y-8"
+            name="start-project" 
+            method="POST" 
+            data-netlify="true" 
+            netlify-honeypot="bot-field"
+          >
+            {/* Netlify hidden input for form name */}
+            <input type="hidden" name="form-name" value="start-project" />
+            <input type="hidden" name="bot-field" />
+            <div>
+              <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">Start a Project</h2>
+              <p className="text-zinc-400 mb-4">This form helps scope your build and determine next steps.</p>
+              {tierLabel && (
+                <div className="text-xs text-zinc-500 mb-4">Selected tier: <span className="font-semibold text-white">{tierLabel}</span></div>
+              )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Full name *</label>
+                <input name="fullName" value={form.fullName} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required />
+                {errors.fullName && <div className="text-xs text-red-500 mt-1">{errors.fullName}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Email *</label>
+                <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required />
+                {errors.email && <div className="text-xs text-red-500 mt-1">{errors.email}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Company / project name</label>
+                <input name="company" value={form.company} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Role *</label>
+                <select name="role" value={form.role} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                  <option value="">Select role</option>
+                  <option value="Business owner">Business owner</option>
+                  <option value="Founder">Founder</option>
+                  <option value="Manager">Manager</option>
+                  <option value="Other">Other</option>
+                </select>
+                {errors.role && <div className="text-xs text-red-500 mt-1">{errors.role}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Project type *</label>
+                <select name="projectType" value={form.projectType} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                  <option value="">Select type</option>
+                  <option value="Business website">Business website</option>
+                  <option value="MVP">MVP</option>
+                  <option value="Full product">Full product</option>
+                  <option value="Not sure yet">Not sure yet</option>
+                </select>
+                {errors.projectType && <div className="text-xs text-red-500 mt-1">{errors.projectType}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Goal *</label>
+                <select name="goal" value={form.goal} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                  <option value="">Select goal</option>
+                  <option value="Credibility">Credibility</option>
+                  <option value="Leads">Leads</option>
+                  <option value="User testing">User testing</option>
+                  <option value="Operations">Operations</option>
+                  <option value="Other">Other</option>
+                </select>
+                {errors.goal && <div className="text-xs text-red-500 mt-1">{errors.goal}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Project stage *</label>
+                <select name="stage" value={form.stage} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                  <option value="">Select stage</option>
+                  <option value="Idea only">Idea only</option>
+                  <option value="Early users">Early users</option>
+                  <option value="Operational">Operational</option>
+                </select>
+                {errors.stage && <div className="text-xs text-red-500 mt-1">{errors.stage}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Budget range *</label>
+                <select name="budget" value={form.budget} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                  <option value="">Select budget</option>
+                  <option value="$300–$700">$300–$700</option>
+                  <option value="$700–$1,500">$700–$1,500</option>
+                  <option value="$1,500–$3,000">$1,500–$3,000</option>
+                  <option value="$3,000+">$3,000+</option>
+                </select>
+                {errors.budget && <div className="text-xs text-red-500 mt-1">{errors.budget}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Timeline *</label>
+                <select name="timeline" value={form.timeline} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                  <option value="">Select timeline</option>
+                  <option value="ASAP">ASAP</option>
+                  <option value="2–4 weeks">2–4 weeks</option>
+                  <option value="1–2 months">1–2 months</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
+                {errors.timeline && <div className="text-xs text-red-500 mt-1">{errors.timeline}</div>}
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Additional notes</label>
+                <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
+              </div>
+            </div>
+            <button type="submit" className="w-full py-4 px-6 text-[13px] font-bold rounded-none transition-all duration-300 uppercase tracking-[0.3em] bg-blue-600 text-white hover:bg-blue-500">
+              Submit Project Request
+            </button>
+          </form>
+        ) : (
+          <div className="flex flex-col items-center justify-center min-h-[300px]">
+            <h2 className="text-2xl font-bold text-white mb-4">Project request received</h2>
+            <p className="text-zinc-400 text-center mb-2">If it’s a good fit, you’ll receive next steps within 24–48 hours.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default StartProject;

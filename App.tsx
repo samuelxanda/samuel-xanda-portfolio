@@ -1,242 +1,183 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import StartProject from './StartProject';
+import { motion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
-
-export type ThemeMode = 'light' | 'dark' | 'system';
-
-// --- Internal Component: SectionWrapper ---
-// Handles scroll detection, wheel navigation events, and visual indicators.
-interface SectionWrapperProps {
-  children: React.ReactNode;
-  onNavigateNext?: () => void;
-  onNavigatePrev?: () => void;
-  isActive: boolean;
-}
-
-const SectionWrapper: React.FC<SectionWrapperProps> = ({ 
-  children, 
-  onNavigateNext, 
-  onNavigatePrev,
-  isActive 
-}) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [atTop, setAtTop] = useState(true);
-  const [atBottom, setAtBottom] = useState(false);
-
-  // Check scroll position to update state
-  const checkScroll = () => {
-    if (!scrollRef.current) return;
-    const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
-    
-    // Tolerance of 2px for calculation errors
-    setAtTop(scrollTop <= 2);
-    setAtBottom(Math.abs(scrollHeight - clientHeight - scrollTop) <= 2);
-  };
-
-  useEffect(() => {
-    checkScroll();
-    window.addEventListener('resize', checkScroll);
-    return () => window.removeEventListener('resize', checkScroll);
-  }, [isActive, children]);
-
-  // Handle Wheel Event for Navigation
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    // Determine scroll direction
-    // If we are essentially stationary, ignore (avoids noise)
-    if (Math.abs(e.deltaY) < 10) return;
-
-    if (e.deltaY > 0 && atBottom && onNavigateNext) {
-      onNavigateNext();
-    } else if (e.deltaY < 0 && atTop && onNavigatePrev) {
-      onNavigatePrev();
-    }
-  };
-
-  return (
-    <div className="relative w-screen h-full overflow-hidden">
-      {/* Scrollable Container */}
-      <div 
-        ref={scrollRef}
-        className="w-full h-full overflow-y-auto panel-scroll relative scroll-smooth"
-        onScroll={checkScroll}
-        onWheel={handleWheel}
-      >
-        {children}
-      </div>
-
-      
-
-      {/* Bottom Indicator (Next Section) */}
-      <AnimatePresence>
-        {isActive && atBottom && onNavigateNext && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            className="absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none z-30 opacity-60 mix-blend-difference text-secondary dark:text-white"
-          >
-            <span className="text-[10px] uppercase tracking-widest font-semibold opacity-70">Scroll Up</span>
-            <ChevronDown size={24} className="animate-bounce" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-
-
-      {/* Top Indicator (Previous Section) */}
-      <AnimatePresence>
-        {isActive && atTop && onNavigatePrev && (
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="absolute top-24 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none z-30 opacity-60 mix-blend-difference text-secondary dark:text-white"
-          >
-            <ChevronUp size={24} className="animate-bounce" />
-            <span className="text-[10px] uppercase tracking-widest font-semibold opacity-70">Scroll Down</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
+import { SERVICE_CATEGORIES } from './constants';
+import { ServiceCard } from './components/ServiceCard';
 
 
 // --- Main App Component ---
 export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState(0);
-  const [theme, setTheme] = useState<ThemeMode>('system');
-  const lastNavTime = useRef(0);
+  const sectionsRef = useRef<(HTMLElement | null)[]>([]);
 
-  // Handle Theme Changes
+  const [activeTab, setActiveTab] = useState(SERVICE_CATEGORIES[0].id);
+
+  const activeCategory = SERVICE_CATEGORIES.find(c => c.id === activeTab) || SERVICE_CATEGORIES[0];
+
+  const sections = ['home', 'about', 'projects', 'service', 'contact'];
+
+  // Set dark mode on mount
   useEffect(() => {
-    const root = window.document.documentElement;
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    document.documentElement.classList.add('dark');
+  }, []);
 
-    const applyTheme = (mode: ThemeMode) => {
-      root.classList.remove('dark');
-      if (mode === 'dark' || (mode === 'system' && mediaQuery.matches)) {
-        root.classList.add('dark');
+  // Scroll spy to detect active section
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + window.innerHeight / 3;
+      
+      for (let i = sectionsRef.current.length - 1; i >= 0; i--) {
+        const section = sectionsRef.current[i];
+        if (section && section.offsetTop <= scrollPosition) {
+          setActiveSection(i);
+          break;
+        }
       }
     };
 
-    applyTheme(theme);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    const handleSystemChange = () => {
-      if (theme === 'system') applyTheme('system');
-    };
-
-    mediaQuery.addEventListener('change', handleSystemChange);
-    return () => mediaQuery.removeEventListener('change', handleSystemChange);
-  }, [theme]);
-
-  // Handle Navigation
-  const sections = ['home', 'about', 'projects', 'contact'];
-
-  const navigateTo = (index: number) => {
-    // Debounce check
-    const now = Date.now();
-    if (now - lastNavTime.current < 800) return; // 800ms cooldown
-    
-    if (index >= 0 && index < sections.length) {
-      setActiveSection(index);
-      lastNavTime.current = now;
+  // Navigate to section by scrolling
+  const navigateToSection = (index: number) => {
+    const section = sectionsRef.current[index];
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  // Helper wrappers for callbacks
-  const goNext = () => navigateTo(activeSection + 1);
-  const goPrev = () => navigateTo(activeSection - 1);
+  // Animation variants for sections
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.6, ease: "easeOut" as const }
+    }
+  };
 
   return (
-    <div className="font-sans antialiased text-secondary dark:text-dark-text bg-neutral dark:bg-dark-bg transition-colors duration-500 w-screen h-[100dvh] overflow-hidden relative">
-      <Navbar 
-        activeSection={activeSection} 
-        setActiveSection={(idx) => { setActiveSection(idx); lastNavTime.current = Date.now(); }} 
-        theme={theme}
-        setTheme={setTheme}
-        sections={sections}
-      />
-      
-      {/* Main Sliding Container */}
-      {/* Adjusted transition for smoothness (softer spring) */}
-      <motion.div 
-        className="flex w-[400vw] h-full"
-        animate={{ x: `-${activeSection * 100}vw` }}
-        transition={{ type: "spring", stiffness: 80, damping: 20, mass: 0.8 }}
-      >
-        <SectionWrapper 
-          isActive={activeSection === 0} 
-          onNavigateNext={goNext}
-        >
-          <Hero setActiveSection={(idx) => { setActiveSection(idx); lastNavTime.current = Date.now(); }} />
-        </SectionWrapper>
+    <Router>
+      <Routes>
+        <Route path="/start-project" element={<StartProject />} />
+        <Route path="/*" element={
+          <div className="font-sans antialiased text-dark-text bg-dark-bg w-full min-h-screen overflow-x-hidden">
+            <Navbar 
+              activeSection={activeSection} 
+              setActiveSection={navigateToSection} 
+              sections={sections}
+            />
+            {/* Main Vertical Scroll Container */}
+            <main className="w-full">
+              <motion.section 
+                ref={(el) => { sectionsRef.current[0] = el; }}
+                id="home"
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={sectionVariants}
+                className="min-h-screen"
+              >
+                <Hero setActiveSection={navigateToSection} />
+              </motion.section>
 
-        <SectionWrapper 
-          isActive={activeSection === 1} 
-          onNavigateNext={goNext}
-          onNavigatePrev={goPrev}
-        >
-          <About />
-        </SectionWrapper>
-        
-        <SectionWrapper 
-          isActive={activeSection === 2} 
-          onNavigateNext={goNext}
-          onNavigatePrev={goPrev}
-        >
-          <Projects />
-        </SectionWrapper>
-        
-        <SectionWrapper 
-          isActive={activeSection === 3} 
-          onNavigatePrev={goPrev}
-        >
-          <Contact />
-        </SectionWrapper>
-      </motion.div>
+              <motion.section 
+                ref={(el) => { sectionsRef.current[1] = el; }}
+                id="about"
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={sectionVariants}
+              >
+                <About />
+              </motion.section>
+              
+          <motion.section 
+            ref={(el) => { sectionsRef.current[2] = el; }}
+            id="projects"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }}
+            variants={sectionVariants}
+          >
+            <Projects />
+          </motion.section>
 
-      {/* Desktop Side Navigation Arrows */}
-      <div className="hidden md:block fixed top-1/2 left-4 z-40 -translate-y-1/2">
-        {activeSection > 0 && (
-          <button 
-            onClick={goPrev}
-            className="p-3 rounded-full bg-white/10 dark:bg-black/20 backdrop-blur-md hover:bg-primary/20 text-secondary dark:text-white transition-all shadow-lg"
+          <motion.section
+            ref={(el) => { sectionsRef.current[3] = el; }}
+            id="service"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={sectionVariants}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-          </button>
-        )}
-      </div>
-      <div className="hidden md:block fixed top-1/2 right-4 z-40 -translate-y-1/2">
-        {activeSection < sections.length - 1 && (
-          <button 
-            onClick={goNext}
-            className="p-3 rounded-full bg-white/10 dark:bg-black/20 backdrop-blur-md hover:bg-primary/20 text-secondary dark:text-white transition-all shadow-lg"
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-32 flex flex-col items-center">
+              {/* Section Title */}
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-center mb-6 text-white">
+                Services
+              </h2>
+              <p className="text-base sm:text-lg md:text-xl text-zinc-400 text-center mb-12 max-w-2xl">
+                Explore my service offerings, tailored to your needs and project stage.
+              </p>
+
+              {/* Tab Navigation */}
+              <div className="flex flex-col items-center md:flex-row md:items-center md:justify-between gap-6 mb-12 pb-6">
+                {/* Modern pill-style tab nav */}
+                <div className="flex w-full justify-center md:justify-start gap-2 sm:gap-4 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth bg-zinc-900/70 rounded-full p-2 px-3 border border-zinc-800 shadow-inner max-w-full whitespace-nowrap">
+                  {SERVICE_CATEGORIES.map((cat, idx) => {
+                    // Short labels for mobile: 0=Business, 1=Founder, 2=Startups
+                    const shortLabels = ['Business', 'Founder', 'Startups'];
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => setActiveTab(cat.id)}
+                        className={`
+                          relative px-4 py-2 text-xs sm:text-sm font-semibold tracking-wide uppercase rounded-full transition-all duration-300 whitespace-nowrap
+                          focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+                          ${activeTab === cat.id
+                            ? 'bg-blue-500 text-white shadow-lg scale-105'
+                            : 'bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-white'}
+                        `}
+                        aria-current={activeTab === cat.id ? 'page' : undefined}
+                      >
+                        <span className="block sm:hidden">{shortLabels[idx] || cat.label}</span>
+                        <span className="hidden sm:block">{cat.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Service Cards Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 lg:gap-8 w-full mb-20">
+                {activeCategory.tiers.map((tier) => (
+                  <ServiceCard key={tier.id} tier={tier} />
+                ))}
+              </div>
+            </section>
+          </motion.section>
+
+          <motion.section 
+            ref={(el) => { sectionsRef.current[4] = el; }}
+            id="contact"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={sectionVariants}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </button>
-        )}
-      </div>
-      
-      {/* Page Indicators */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-3 z-50">
-        {sections.map((_, idx) => (
-          <button
-            key={idx}
-            onClick={() => { setActiveSection(idx); lastNavTime.current = Date.now(); }}
-            className={`w-3 h-3 rounded-full transition-all duration-300 ${
-              idx === activeSection 
-                ? 'bg-primary w-8' 
-                : 'bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
+            <Contact />
+          </motion.section>
+            </main>
+          </div>
+        } />
+      </Routes>
+    </Router>
   );
 };
