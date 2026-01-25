@@ -80,7 +80,25 @@ export const StartProject: React.FC = () => {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: encode({ 'form-name': 'start-project', 'bot-field': '', ...form }),
       })
-        .then(() => setSubmitted(true))
+        .then(() => {
+          setSubmitted(true);
+          setErrors({});
+          setForm((prev) => ({
+            ...prev,
+            fullName: '',
+            email: '',
+            phone: '',
+            company: '',
+            role: '',
+            projectType: '',
+            goal: '',
+            stage: '',
+            budget: '',
+            timeline: '',
+            notes: '',
+          }));
+          window.setTimeout(() => setSubmitted(false), 2000);
+        })
         .catch(() => alert('There was an error submitting the form. Please try again.'));
     }
   }
