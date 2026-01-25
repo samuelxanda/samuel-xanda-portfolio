@@ -68,9 +68,20 @@ export const StartProject: React.FC = () => {
     const newErrors = validate();
     setErrors(newErrors);
     if (Object.keys(newErrors).length === 0) {
-      // Placeholder submit handler
-      console.log('Submitted:', form);
-      setSubmitted(true);
+      // Submit the form to Netlify
+      const formElement = e.target as HTMLFormElement;
+      // Create a FormData object from state
+      const formData = new FormData(formElement);
+      // Populate FormData with state (ensures React state is used)
+      Object.entries(form).forEach(([key, value]) => {
+        formData.set(key, value);
+      });
+      fetch('/', {
+        method: 'POST',
+        body: formData,
+      })
+        .then(() => setSubmitted(true))
+        .catch(() => alert('There was an error submitting the form. Please try again.'));
     }
   }
 
