@@ -108,7 +108,13 @@ export const StartProject: React.FC = () => {
       fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: encode({ 'form-name': 'start-project', 'bot-field': '', ...form, phone: phoneToSend }),
+        body: encode({
+          'form-name': 'start-project',
+          'bot-field': '',
+          ...form,
+          phone: phoneToSend,
+          tierLabel: tierLabel || '',
+        }),
       })
         .then(() => {
           setSubmitted(true);
