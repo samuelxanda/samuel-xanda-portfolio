@@ -103,7 +103,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         timeline: '2–3 weeks',
         price: '$200',
         isPopular: true,
-        ctaText: 'Request a Quote'
+        ctaText: 'Get Started'
       },
       {
         id: 'biz-3',
@@ -117,7 +117,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         ],
         timeline: '3–4 weeks',
         price: '$300',
-        ctaText: ''
+        ctaText: 'Get Started'
       }
     ]
   },
@@ -139,7 +139,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         ],
         timeline: '2 weeks',
         price: '$150',
-        ctaText: 'Build MVP'
+        ctaText: 'Get Started'
       },
       {
         id: 'found-2',
@@ -155,7 +155,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         timeline: '3–4 weeks',
         price: '$200',
         isPopular: true,
-        ctaText: 'Build MVP'
+        ctaText: 'Get Started'
       },
       {
         id: 'found-3',
@@ -170,7 +170,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         ],
         timeline: '4–5 weeks',
         price: '$300',
-        ctaText: 'Build MVP'
+        ctaText: 'Get Started'
       }
     ]
   },
@@ -192,7 +192,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         ],
         timeline: '4–6 weeks',
         price: '$300',
-        ctaText: 'Inquire'
+        ctaText: 'Get Started'
       },
       {
         id: 'startup-2',
@@ -208,7 +208,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         timeline: '6–8 weeks',
         price: '$500',
         isPopular: true,
-        ctaText: 'Inquire'
+        ctaText: 'Get Started'
       },
       {
         id: 'startup-3',
@@ -223,7 +223,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         timeline: 'Monthly Billing',
         price: '$1000',
         priceNote: '/ month',
-        ctaText: 'Partner'
+        ctaText: 'Get Started'
       }
     ]
   }
