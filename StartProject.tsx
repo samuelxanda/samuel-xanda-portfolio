@@ -1,6 +1,4 @@
-import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { SERVICE_CATEGORIES } from './constants';
+import React, { useEffect, useState } from 'react';
 
 // Tier mapping for display
 const TIER_LABELS: Record<string, string> = {
@@ -32,6 +30,7 @@ export const StartProject: React.FC = () => {
   const [form, setForm] = useState({
     fullName: '',
     email: '',
+    phone: '',
     company: '',
     role: '',
     projectType: '',
@@ -44,6 +43,10 @@ export const StartProject: React.FC = () => {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setForm((prev) => ({ ...prev, tier: tierId || '' }));
+  }, [tierId]);
 
   // Validation
   function validate() {
@@ -68,17 +71,14 @@ export const StartProject: React.FC = () => {
     const newErrors = validate();
     setErrors(newErrors);
     if (Object.keys(newErrors).length === 0) {
-      // Submit the form to Netlify
-      const formElement = e.target as HTMLFormElement;
-      // Create a FormData object from state
-      const formData = new FormData(formElement);
-      // Populate FormData with state (ensures React state is used)
-      Object.entries(form).forEach(([key, value]) => {
-        formData.set(key, value);
-      });
+      const encode = (data: Record<string, string>) =>
+        Object.keys(data)
+          .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
+          .join('&');
       fetch('/', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encode({ 'form-name': 'start-project', 'bot-field': '', ...form }),
       })
         .then(() => setSubmitted(true))
         .catch(() => alert('There was an error submitting the form. Please try again.'));
@@ -98,11 +98,13 @@ export const StartProject: React.FC = () => {
             name="start-project" 
             method="POST" 
             data-netlify="true" 
-            netlify-honeypot="bot-field"
+            data-netlify-honeypot="bot-field"
+            action="/thanks"
           >
             {/* Netlify hidden input for form name */}
             <input type="hidden" name="form-name" value="start-project" />
-            <input type="hidden" name="bot-field" />
+            <input type="hidden" name="tier" value={form.tier} />
+            <input type="text" name="bot-field" className="hidden" />
             <div>
               <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">Start a Project</h2>
               <p className="text-zinc-400 mb-4">This form helps scope your build and determine next steps.</p>
@@ -120,6 +122,10 @@ export const StartProject: React.FC = () => {
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Email *</label>
                 <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required />
                 {errors.email && <div className="text-xs text-red-500 mt-1">{errors.email}</div>}
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-400 mb-2">Phone</label>
+                <input name="phone" type="tel" value={form.phone} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Company / project name</label>
