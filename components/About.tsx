@@ -25,7 +25,7 @@ const About: React.FC = () => {
   ];
 
   return (
-    <section className="min-h-[100dvh] w-screen flex items-center justify-center py-20 px-6 bg-white dark:bg-dark-bg transition-colors duration-500">
+    <section className="min-h-[100dvh] w-full flex items-center justify-center py-20 px-6 bg-white dark:bg-dark-bg transition-colors duration-500">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         
         {/* Left Text */}

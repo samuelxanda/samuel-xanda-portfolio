@@ -3,7 +3,7 @@ import { Mail, Linkedin, Github, Twitter, Instagram } from 'lucide-react';
 
 const Contact: React.FC = () => {
   return (
-    <section className="min-h-[100dvh] w-screen flex items-center justify-center bg-secondary dark:bg-black text-white px-6 transition-colors duration-500">
+    <section className="min-h-[100dvh] w-full flex items-center justify-center bg-secondary dark:bg-black text-white px-6 transition-colors duration-500">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
         
         {/* Left Call to Action */}
