@@ -8,12 +8,6 @@ export interface Project {
   link?: string;
 }
 
-export interface NavItem {
-  label: string;
-  href: string;
-}
-
-
 export interface ServiceTier {
   id: string;
   name: string;
