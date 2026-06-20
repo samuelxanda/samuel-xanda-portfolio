@@ -15,12 +15,11 @@ const Projects: React.FC = () => {
           </p>
         </div>
 
-        <div role="list" aria-label="Portfolio projects" className="contents">
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
           {PROJECTS.map((project, index) => (
-            <motion.div
+            <motion.article
               key={project.id}
+              aria-label={project.title}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -74,7 +73,7 @@ const Projects: React.FC = () => {
                     )}
                 </div>
               </div>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
       </div>
