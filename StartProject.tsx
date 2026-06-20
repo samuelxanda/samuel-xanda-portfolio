@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { isValidPhoneNumber } from 'react-phone-number-input';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { PhoneInput } from './components/ui/PhoneInput';
+import { trackEvent } from './lib/tracker';
 
 // Tier mapping for display
 const TIER_LABELS: Record<string, string> = {
@@ -117,6 +118,7 @@ export const StartProject: React.FC = () => {
         }),
       })
         .then(() => {
+          trackEvent('inquiry_form_submitted', { tier: tierLabel || '' });
           setSubmitted(true);
           setErrors({});
           setForm((prev) => ({

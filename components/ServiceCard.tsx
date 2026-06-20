@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { ServiceTier } from '../types';
+import { trackEvent } from '../lib/tracker';
 
 interface ServiceCardProps {
   tier: ServiceTier;
@@ -8,6 +9,10 @@ interface ServiceCardProps {
 
 export const ServiceCard: React.FC<ServiceCardProps> = ({ tier }) => {
   const isMonthly = tier.timeline.toLowerCase().includes('monthly');
+
+  const handleCtaClick = () => {
+    trackEvent('tier_cta_click', { tierId: tier.id });
+  };
 
   return (
     <div className={`flex flex-col h-full p-8 md:p-12 bg-[#121212] border transition-all duration-500 relative group overflow-hidden ${
@@ -63,6 +68,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ tier }) => {
 
       <a
         href={`/start-project?tier=${tier.id}`}
+        onClick={handleCtaClick}
         className={`relative z-10 w-full py-5 px-6 text-[11px] font-bold rounded-none transition-all duration-300 uppercase tracking-[0.3em] ${
           tier.isPopular 
             ? 'bg-blue-600 text-white hover:bg-blue-500' 

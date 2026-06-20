@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Mail } from 'lucide-react';
+import { trackEvent } from '../lib/tracker';
 
 
 interface HeroProps {
@@ -44,14 +45,20 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
 
           <div className="flex flex-wrap justify-center lg:justify-start gap-4 pt-4">
             <button 
-              onClick={() => setActiveSection(2)} // Go to Projects
+              onClick={() => {
+                trackEvent('hero_cta_click', { target: 'projects' });
+                setActiveSection(2);
+              }}
               className="group px-8 py-3 bg-primary text-white rounded-full font-semibold shadow-lg hover:shadow-primary/50 hover:bg-blue-600 transition-all flex items-center gap-2"
             >
               View Projects
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </button>
             <button 
-              onClick={() => setActiveSection(3)} // Go to Contact
+              onClick={() => {
+                trackEvent('hero_cta_click', { target: 'contact' });
+                setActiveSection(3);
+              }}
               className="px-8 py-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-secondary dark:text-white rounded-full font-semibold shadow-sm hover:border-primary hover:text-primary dark:hover:text-primary transition-all flex items-center gap-2"
             >
               Contact Me
