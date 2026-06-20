@@ -9,7 +9,7 @@ interface HeroProps {
 
 const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
   return (
-    <section className="min-h-[100dvh] w-screen flex items-center justify-center px-6 relative overflow-hidden bg-neutral dark:bg-dark-bg transition-colors duration-500">
+    <section className="min-h-[100dvh] w-full flex items-center justify-center px-6 relative overflow-hidden bg-neutral dark:bg-dark-bg transition-colors duration-500">
       
       {/* Background Decor */}
       <div className="absolute top-0 right-0 w-[50vw] h-[50vh] bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] rounded-full pointer-events-none" />
