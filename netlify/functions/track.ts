@@ -1,12 +1,11 @@
 // netlify/functions/track.ts — Netlify Function (Request/Response API)
-// Requires: npm install @neondatabase/serverless
-// Requires: npm install -D @netlify/functions   (for the Context/Config types)
+// Requires: npm install pg @types/pg
 // Requires: DATABASE_URL set in Site settings → Environment variables
 
 import type { Context, Config } from '@netlify/functions';
-import { neon } from '@neondatabase/serverless';
+import { Pool } from 'pg';
 
-const sql = neon(process.env.DATABASE_URL!);
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
 
 type EventType = 'session_start' | 'pageview' | 'event' | 'session_end';
 
@@ -70,46 +69,50 @@ export default async (req: Request, context: Context): Promise<Response> => {
   try {
     switch (body.type) {
       case 'session_start':
-        await sql`
-          INSERT INTO visitors (id) VALUES (${body.visitorId})
-          ON CONFLICT (id) DO UPDATE
-          SET last_seen = now(), visit_count = visitors.visit_count + 1
-        `;
-        await sql`
-          INSERT INTO sessions (
+        await pool.query(
+          `INSERT INTO visitors (id) VALUES ($1)
+           ON CONFLICT (id) DO UPDATE
+           SET last_seen = now(), visit_count = visitors.visit_count + 1`,
+          [body.visitorId]
+        );
+        await pool.query(
+          `INSERT INTO sessions (
             id, visitor_id, entry_path, referrer, referrer_domain,
             utm_source, utm_medium, utm_campaign, device_type,
             user_agent, language, timezone, country, city
           ) VALUES (
-            ${body.sessionId}, ${body.visitorId}, ${body.entryPath},
-            ${body.referrer}, ${classifyReferrer(body.referrer)},
-            ${body.utm_source}, ${body.utm_medium}, ${body.utm_campaign},
-            ${body.deviceType}, ${userAgent}, ${body.language}, ${body.timezone},
-            ${country}, ${city}
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
           )
-          ON CONFLICT (id) DO NOTHING
-        `;
+          ON CONFLICT (id) DO NOTHING`,
+          [
+            body.sessionId, body.visitorId, body.entryPath,
+            body.referrer, classifyReferrer(body.referrer),
+            body.utm_source, body.utm_medium, body.utm_campaign,
+            body.deviceType, userAgent, body.language, body.timezone,
+            country, city,
+          ]
+        );
         break;
 
       case 'pageview':
-        await sql`
-          INSERT INTO page_views (session_id, path)
-          VALUES (${body.sessionId}, ${body.path})
-        `;
+        await pool.query(
+          'INSERT INTO page_views (session_id, path) VALUES ($1, $2)',
+          [body.sessionId, body.path]
+        );
         break;
 
       case 'event':
-        await sql`
-          INSERT INTO events (session_id, event_name, event_data)
-          VALUES (${body.sessionId}, ${body.eventName}, ${JSON.stringify(body.data ?? {})})
-        `;
+        await pool.query(
+          'INSERT INTO events (session_id, event_name, event_data) VALUES ($1, $2, $3)',
+          [body.sessionId, body.eventName, JSON.stringify(body.data ?? {})]
+        );
         break;
 
       case 'session_end':
-        await sql`
-          UPDATE sessions SET ended_at = now(), exit_path = ${body.exitPath}
-          WHERE id = ${body.sessionId}
-        `;
+        await pool.query(
+          'UPDATE sessions SET ended_at = now(), exit_path = $1 WHERE id = $2',
+          [body.exitPath, body.sessionId]
+        );
         break;
 
       default:
