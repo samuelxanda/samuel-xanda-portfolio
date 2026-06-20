@@ -163,6 +163,9 @@ export const App: React.FC = () => {
                 ))}
               </div>
             </section>
+
+              {/* Process Section */}
+              <ProcessSection />
           </motion.section>
 
           <motion.section 
