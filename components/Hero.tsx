@@ -69,10 +69,8 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
           className="relative flex justify-center lg:justify-end"
         >
           <div className="relative w-64 h-64 md:w-96 md:h-96">
-          
             
                       {/* Floating Elements */}
-            {/* Floating Elements */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0 }}
