@@ -1,0 +1,6 @@
+[dev]
+  targetPort = 3000
+  publish = "dist"
+
+[build]
+  publish = "dist"
