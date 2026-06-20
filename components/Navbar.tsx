@@ -31,6 +31,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sectio
             <button
               key={label}
               onClick={() => handleNavClick(index)}
+              aria-label={`Navigate to ${label} section`}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 capitalize ${
                 activeSection === index
                   ? 'bg-primary text-white shadow-md'
@@ -64,6 +65,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sectio
               <button
                 key={label}
                 onClick={() => handleNavClick(index)}
+                aria-label={`Navigate to ${label} section`}
                 className={`w-full text-left px-4 py-3 rounded-xl capitalize font-medium transition-colors ${
                   activeSection === index
                     ? 'bg-primary/20 text-primary'
