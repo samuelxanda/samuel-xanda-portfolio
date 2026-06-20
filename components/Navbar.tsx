@@ -17,7 +17,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sectio
   };
 
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 py-4 px-6 md:px-12">
+    <nav className="fixed top-0 left-0 w-full z-50 py-4 px-6 md:px-12" aria-label="Main navigation">
       <div className="max-w-7xl mx-auto flex justify-between items-center bg-black/60 backdrop-blur-md rounded-full px-6 py-3 shadow-sm border border-white/5">
         
         {/* Logo */}
