@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import StartProject from './StartProject';
+
+const Admin = lazy(() => import('./Admin'));
 import { motion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -10,10 +12,45 @@ import Contact from './components/Contact';
 import { SERVICE_CATEGORIES } from './constants';
 import { ServiceCard } from './components/ServiceCard';
 import { ProcessSection } from './components/ProcessSection';
+import { initTracking, trackPageview } from './lib/tracker';
 
+function AppRoutes() {
+  const location = useLocation();
+
+  // Track pageviews on mount and route change
+  useEffect(() => {
+    trackPageview(location.pathname);
+  }, [location.pathname]);
+
+  return <AppContent />;
+}
 
 // --- Main App Component ---
 export const App: React.FC = () => {
+  // Initialize analytics tracking on mount
+  useEffect(() => {
+    initTracking();
+  }, []);
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/start-project" element={<StartProject />} />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={null}>
+              <Admin />
+            </Suspense>
+          }
+        />
+        <Route path="/*" element={<AppRoutes />} />
+      </Routes>
+    </Router>
+  );
+};
+
+function AppContent() {
   const [activeSection, setActiveSection] = useState(0);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
 
@@ -32,7 +69,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY + window.innerHeight / 3;
-      
+
       for (let i = sectionsRef.current.length - 1; i >= 0; i--) {
         const section = sectionsRef.current[i];
         if (section && section.offsetTop <= scrollPosition) {
