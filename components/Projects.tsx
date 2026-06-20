@@ -5,7 +5,7 @@ import { PROJECTS } from '../constants';
 
 const Projects: React.FC = () => {
   return (
-    <section className="min-h-dvh w-screen py-24 bg-neutral dark:bg-dark-bg px-6 transition-colors duration-500 relative">
+    <section className="min-h-dvh w-full py-24 bg-neutral dark:bg-dark-bg px-6 transition-colors duration-500 relative">
       
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
