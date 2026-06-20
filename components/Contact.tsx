@@ -25,7 +25,7 @@ const Contact: React.FC = () => {
 
         {/* Right Social Links */}
         <div className="flex flex-col md:items-end gap-8">
-            <div className="flex gap-6">
+            <div className="flex gap-6" role="list" aria-label="Social and contact links">
                 <a href="https://www.linkedin.com/in/niyomugabo-samuel/" target="_blank" aria-label="LinkedIn profile" onClick={() => trackEvent('contact_link_click', { platform: 'linkedin' })} className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
                     <Linkedin size={24} className="text-white" />
                 </a>
