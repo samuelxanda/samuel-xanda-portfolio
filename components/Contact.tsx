@@ -25,16 +25,16 @@ const Contact: React.FC = () => {
         {/* Right Social Links */}
         <div className="flex flex-col md:items-end gap-8">
             <div className="flex gap-6">
-                <a href="https://www.linkedin.com/in/niyomugabo-samuel/" target="_blank" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
+                <a href="https://www.linkedin.com/in/niyomugabo-samuel/" target="_blank" aria-label="LinkedIn profile" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
                     <Linkedin size={24} className="text-white" />
                 </a>
-                <a href="https://github.com/samuelxanda" target="_blank" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
+                <a href="https://github.com/samuelxanda" target="_blank" aria-label="GitHub profile" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
                     <Github size={24} className="text-white" />
                 </a>
-                <a href="https://www.instagram.com/niyo_x_samuel/" target="_blank"  className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
+                <a href="https://www.instagram.com/niyo_x_samuel/" target="_blank" aria-label="Instagram profile" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
                     <Instagram size={24} className="text-white" />
                 </a>
-                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=samuelxanda752@gmail.com" target="_blank" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=samuelxanda752@gmail.com" target="_blank" aria-label="Send email" className="p-4 bg-white/10 rounded-full hover:bg-primary hover:scale-110 transition-all duration-300 group backdrop-blur-sm border border-white/5">
                     <Mail size={24} className="text-white" />
                 </a>
             </div>
