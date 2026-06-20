@@ -1,11 +1,4 @@
-import { Project, NavItem, ServiceCategory, ProcessStep } from './types';
-
-export const NAV_ITEMS: NavItem[] = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
-];
+import { Project, ServiceCategory, ProcessStep } from './types';
 
 export const PROJECTS: Project[] = [
 
