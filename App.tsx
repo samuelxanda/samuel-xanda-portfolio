@@ -9,6 +9,7 @@ import Projects from './components/Projects';
 import Contact from './components/Contact';
 import { SERVICE_CATEGORIES } from './constants';
 import { ServiceCard } from './components/ServiceCard';
+import { ProcessSection } from './components/ProcessSection';
 
 
 // --- Main App Component ---
@@ -41,7 +42,7 @@ export const App: React.FC = () => {
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
