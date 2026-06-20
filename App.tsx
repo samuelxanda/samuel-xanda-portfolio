@@ -39,7 +39,7 @@ export const App: React.FC = () => {
         <Route
           path="/admin"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<div className="min-h-screen bg-dark-bg flex items-center justify-center"><p className="text-zinc-400">Loading dashboard...</p></div>}>
               <Admin />
             </Suspense>
           }
