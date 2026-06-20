@@ -1,4 +1,4 @@
-import { Project, NavItem, ServiceCategory, ProcessStep  } from './types';
+import { Project, NavItem, ServiceCategory, ProcessStep } from './types';
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '#home' },
@@ -66,6 +66,25 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+
+export const PROCESS_STEPS: ProcessStep[] = [
+  {
+    title: 'Discovery',
+    description: 'Understanding your goals, audience, and project scope through in-depth discussion and research.',
+  },
+  {
+    title: 'Design',
+    description: 'Creating wireframes and high-fidelity prototypes that align with your brand and user needs.',
+  },
+  {
+    title: 'Development',
+    description: 'Building the product with clean, scalable code and regular progress updates.',
+  },
+  {
+    title: 'Launch & Support',
+    description: 'Deploying the product and providing post-launch support to ensure everything runs smoothly.',
+  },
+];
 
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
