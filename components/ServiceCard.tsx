@@ -19,7 +19,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ tier }) => {
       tier.isPopular 
         ? 'border-blue-500/40 ring-1 ring-blue-500/10' 
         : 'border-white/5 hover:border-white/20'
-    }`}>
+    }`} role="article" aria-label={`${tier.name} service tier`}>
       {/* Subtle Gradient Hover Effect */}
       <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
 
