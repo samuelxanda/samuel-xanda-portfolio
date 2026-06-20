@@ -74,10 +74,11 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.2 }}
           className="relative flex justify-center lg:justify-end"
+          role="img"
+          aria-label="Samuel Xanda portrait photograph"
         >
           <div className="relative w-64 h-64 md:w-96 md:h-96">
-            
-                      {/* Floating Elements */}
+            {/* Profile image with gradient mask */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0 }}
@@ -95,7 +96,6 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
                 }}
               />
             </div>
-                        
           </div>
         </motion.div>
       </div>
