@@ -13,8 +13,8 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
     <section className="min-h-[100dvh] w-full flex items-center justify-center px-6 relative overflow-hidden bg-neutral dark:bg-dark-bg transition-colors duration-500">
       
       {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[50vw] h-[50vh] bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[40vw] h-[40vh] bg-purple-500/10 dark:bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
+      <div aria-hidden="true" className="absolute top-0 right-0 w-[50vw] h-[50vh] bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] rounded-full pointer-events-none" />
+      <div aria-hidden="true" className="absolute bottom-0 left-0 w-[40vw] h-[40vh] bg-purple-500/10 dark:bg-purple-500/5 blur-[100px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center z-10">
         
