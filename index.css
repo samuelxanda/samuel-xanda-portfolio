@@ -1,2 +1,15 @@
 @import "tailwindcss/preflight";
 @tailwind utilities;
+
+@theme {
+  --font-sans: 'Open Sans', sans-serif;
+  --font-heading: 'Montserrat', sans-serif;
+  --color-primary: #1E90FF;
+  --color-secondary: #222222;
+  --color-neutral: #F9F9F9;
+  --color-neutral-dark: #EEEEEE;
+  --color-dark-bg: #121212;
+  --color-dark-card: #1E1E1E;
+  --color-dark-text: #E0E0E0;
+  --color-dark-muted: #A0A0A0;
+}
