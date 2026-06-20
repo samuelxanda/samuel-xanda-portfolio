@@ -1,7 +1,7 @@
+# Allow search engines to crawl the main site
 User-agent: *
 Allow: /
-
-Sitemap: https://samuelxanda.dev/sitemap.xml
-
-# Security
 Disallow: /admin
+
+# Sitemap
+Sitemap: https://samuelxanda.dev/sitemap.xml
