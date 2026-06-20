@@ -30,7 +30,7 @@ const Projects: React.FC = () => {
                 <img 
                   src={project.imageUrl} 
                   alt={project.title} 
-                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" loading="lazy" decoding="async"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-60" />
                 <div className="absolute top-4 left-4">
