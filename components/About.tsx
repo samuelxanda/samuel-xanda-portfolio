@@ -55,8 +55,8 @@ const About: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative pl-8 md:pl-16"
         >
-          {/* Vertical Line */}
-          <div className="absolute left-8 md:left-16 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-800 -z-10 transform -translate-x-1/2"></div>
+          {/* Vertical Timeline Line */}
+          <div aria-hidden="true" className="absolute left-8 md:left-16 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-800 -z-10 transform -translate-x-1/2"></div>
 
           <div className="space-y-12">
             {roles.map((role, index) => (
