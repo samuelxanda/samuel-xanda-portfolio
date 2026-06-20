@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://samuelxanda.dev/sitemap.xml
+
+# Security
+Disallow: /admin
