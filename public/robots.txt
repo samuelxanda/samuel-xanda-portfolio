@@ -5,3 +5,6 @@ Disallow: /admin
 
 # Sitemap
 Sitemap: https://samuelxanda.dev/sitemap.xml
+
+# Crawl delay for polite crawling
+Crawl-delay: 10
