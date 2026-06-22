@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -11,10 +11,21 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sections }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const handleNavClick = (index: number) => {
+  // Close mobile menu on Escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isMobileOpen) {
+        setIsMobileOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isMobileOpen]);
+
+  const handleNavClick = useCallback((index: number) => {
     setActiveSection(index);
     setIsMobileOpen(false);
-  };
+  }, [setActiveSection]);
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 py-4 px-6 md:px-12" aria-label="Main navigation">
@@ -47,6 +58,9 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sectio
         <button
           className="md:hidden text-white"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
+          aria-expanded={isMobileOpen}
+          aria-controls="mobile-menu"
+          aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
         >
           {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -59,6 +73,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sectio
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
+            id="mobile-menu"
             className="absolute top-20 left-6 right-6 bg-dark-card rounded-2xl shadow-xl p-4 flex flex-col space-y-2 md:hidden border border-gray-800"
           >
             {sections.map((label, index) => (
