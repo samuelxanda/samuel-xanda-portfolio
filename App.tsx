@@ -9,6 +9,9 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
+import NotFoundPage from './components/NotFoundPage';
+import ScrollToTop from './components/ScrollToTop';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { SERVICE_CATEGORIES } from './constants';
 import { ServiceCard } from './components/ServiceCard';
 import { ProcessSection } from './components/ProcessSection';
@@ -33,20 +36,23 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <Router>
-      <Routes>
-        <Route path="/start-project" element={<StartProject />} />
-        <Route
-          path="/admin"
-          element={
-            <Suspense fallback={<div className="min-h-screen bg-dark-bg flex items-center justify-center"><p className="text-zinc-400">Loading dashboard...</p></div>}>
-              <Admin />
-            </Suspense>
-          }
-        />
-        <Route path="/*" element={<AppRoutes />} />
-      </Routes>
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <Routes>
+          <Route path="/start-project" element={<StartProject />} />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-dark-bg flex items-center justify-center"><p className="text-zinc-400">Loading dashboard...</p></div>}>
+                <Admin />
+              </Suspense>
+            }
+          />
+          <Route path="/" element={<AppRoutes />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Router>
+    </ErrorBoundary>
   );
 };
 
@@ -108,6 +114,7 @@ function AppContent() {
         setActiveSection={navigateToSection}
         sections={sections}
       />
+      <ScrollToTop />
       {/* Main Vertical Scroll Container */}
       <main className="w-full">
         <motion.section
