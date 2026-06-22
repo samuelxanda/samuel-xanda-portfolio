@@ -8,4 +8,8 @@
     <loc>https://samuelxanda.dev/start-project</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://samuelxanda.dev/admin</loc>
+    <priority>0.3</priority>
+  </url>
 </urlset>
