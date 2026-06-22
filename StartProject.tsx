@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { isValidPhoneNumber } from 'react-phone-number-input';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { PhoneInput } from './components/ui/PhoneInput';
+import { Loader2 } from 'lucide-react';
 import { trackEvent } from './lib/tracker';
 
 // Tier mapping for display
@@ -47,6 +48,7 @@ export const StartProject: React.FC = () => {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setForm((prev) => ({ ...prev, tier: tierId || '' }));
@@ -92,6 +94,7 @@ export const StartProject: React.FC = () => {
     const newErrors = validate();
     setErrors(newErrors);
     if (Object.keys(newErrors).length === 0) {
+      setSubmitting(true);
       const encode = (data: Record<string, string>) =>
         Object.keys(data)
           .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(data[key])}`)
@@ -135,9 +138,15 @@ export const StartProject: React.FC = () => {
             timeline: '',
             notes: '',
           }));
-          window.setTimeout(() => setSubmitted(false), 2000);
+          window.setTimeout(() => {
+            setSubmitted(false);
+            setSubmitting(false);
+          }, 4000);
         })
-        .catch(() => alert('There was an error submitting the form. Please try again.'));
+        .catch(() => {
+          alert('There was an error submitting the form. Please try again.');
+          setSubmitting(false);
+        });
     }
   }
 
@@ -171,12 +180,12 @@ export const StartProject: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Full name *</label>
-                <input name="fullName" value={form.fullName} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required />
-                {errors.fullName && <div className="text-xs text-red-500 mt-1">{errors.fullName}</div>}
+                <input name="fullName" value={form.fullName} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-shadow" required autoComplete="name" />
+                {errors.fullName && <div className="text-xs text-red-500 mt-1" role="alert">{errors.fullName}</div>}
               </div>
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Email *</label>
-                <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required />
+                <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required autoComplete="email" />
                 {errors.email && <div className="text-xs text-red-500 mt-1">{errors.email}</div>}
               </div>
               <div>
@@ -203,11 +212,11 @@ export const StartProject: React.FC = () => {
                   }}
                   className="w-full"
                 />
-                {errors.phone && <div className="text-xs text-red-500 mt-1">{errors.phone}</div>}
+                {errors.phone && <div className="text-xs text-red-500 mt-1" role="alert">{errors.phone}</div>}
               </div>
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Company / project name</label>
-                <input name="company" value={form.company} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
+                <input name="company" value={form.company} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-shadow" autoComplete="organization" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-zinc-400 mb-2">Role *</label>
@@ -281,12 +290,19 @@ export const StartProject: React.FC = () => {
                 <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
               </div>
             </div>
-            <button type="submit" className="w-full py-4 px-6 text-[13px] font-bold rounded-none transition-all duration-300 uppercase tracking-[0.3em] bg-blue-600 text-white hover:bg-blue-500">
-              Submit Project Request
+            <button type="submit" disabled={submitting} className="w-full py-4 px-6 text-[13px] font-bold rounded-none transition-all duration-300 uppercase tracking-[0.3em] bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+              {submitting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                'Submit Project Request'
+              )}
             </button>
           </form>
         ) : (
-          <div className="flex flex-col items-center justify-center min-h-[300px]">
+          <div className="flex flex-col items-center justify-center min-h-[300px]" role="alert" aria-live="polite">
             <h2 className="text-2xl font-bold text-white mb-4">Project request received</h2>
             <p className="text-zinc-400 text-center mb-2">If it’s a good fit, you’ll receive next steps within 24–48 hours.</p>
           </div>
