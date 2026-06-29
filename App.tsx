@@ -66,10 +66,24 @@ function AppContent() {
 
   const sections = ['home', 'about', 'projects', 'service', 'contact'];
 
-  // Set dark mode on mount
+  // Theme state — initialized immediately from localStorage / system preference
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('theme');
+    if (saved) return saved === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
   useEffect(() => {
-    document.documentElement.classList.add('dark');
-  }, []);
+    document.documentElement.classList.toggle('dark', isDark);
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      isDark ? '#121212' : '#ffffff'
+    );
+  }, [isDark]);
+
+  const toggleTheme = () => setIsDark(prev => !prev);
 
   // Scroll spy to detect active section
   useEffect(() => {
@@ -108,11 +122,13 @@ function AppContent() {
   };
 
   return (
-    <div className="font-sans antialiased text-dark-text bg-dark-bg w-full min-h-screen overflow-x-hidden">
+    <div className="font-sans antialiased dark:text-dark-text text-gray-700 dark:bg-dark-bg bg-white w-full min-h-screen overflow-x-hidden transition-colors duration-500">
       <Navbar
         activeSection={activeSection}
         setActiveSection={navigateToSection}
         sections={sections}
+        isDark={isDark}
+        toggleTheme={toggleTheme}
       />
       <ScrollToTop />
       {/* Main Vertical Scroll Container */}
@@ -161,16 +177,16 @@ function AppContent() {
         >
           <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-32 flex flex-col items-center">
             {/* Section Title */}
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-center mb-6 text-white">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-center mb-6 dark:text-white text-gray-900 transition-colors duration-500">
               Services
             </h2>
-            <p className="text-base sm:text-lg md:text-xl text-zinc-400 text-center mb-12 max-w-2xl">
+            <p className="text-base sm:text-lg md:text-xl dark:text-zinc-400 text-gray-500 text-center mb-12 max-w-2xl transition-colors duration-500">
               Explore my service offerings, tailored to your needs and project stage.
             </p>
 
             {/* Tab Navigation */}
             <div className="flex flex-col items-center md:flex-row md:items-center md:justify-between gap-6 mb-12 pb-6">
-              <div className="flex w-full justify-center md:justify-start gap-2 sm:gap-4 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth bg-zinc-900/70 rounded-full p-2 px-3 border border-zinc-800 shadow-inner max-w-full whitespace-nowrap">
+              <div className="flex w-full justify-center md:justify-start gap-2 sm:gap-4 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth dark:bg-zinc-900/70 bg-gray-100 rounded-full p-2 px-3 border dark:border-zinc-800 border-gray-200 shadow-inner max-w-full whitespace-nowrap transition-colors duration-500">
                 {SERVICE_CATEGORIES.map((cat, idx) => {
                   const shortLabels = ['Business', 'Founder', 'Startups'];
                   return (
@@ -182,7 +198,7 @@ function AppContent() {
                         focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
                         ${activeTab === cat.id
                           ? 'bg-blue-500 text-white shadow-lg scale-105'
-                          : 'bg-transparent text-zinc-300 hover:bg-zinc-800 hover:text-white'}
+                          : 'bg-transparent dark:text-zinc-300 text-gray-600 dark:hover:bg-zinc-800 hover:bg-gray-200 dark:hover:text-white hover:text-gray-900'}
                       `}
                       aria-current={activeTab === cat.id ? 'page' : undefined}
                     >
