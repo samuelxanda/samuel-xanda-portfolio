@@ -27,6 +27,14 @@ function useQuery() {
 }
 
 export const StartProject: React.FC = () => {
+  // Theme initialization
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const shouldBeDark = saved ? saved === 'dark' : prefersDark;
+    document.documentElement.classList.toggle('dark', shouldBeDark);
+  }, []);
+
   const query = useQuery();
   const tierId = query.get('tier');
   const tierLabel = getTierLabel(tierId);
@@ -152,10 +160,10 @@ export const StartProject: React.FC = () => {
 
   // Layout classes reused from ServiceCard
   return (
-    <div className="w-full min-h-screen flex items-center justify-center bg-dark-bg px-4 py-12 relative">
+    <div className="w-full min-h-screen flex items-center justify-center dark:bg-dark-bg bg-neutral px-4 py-12 relative transition-colors duration-500">
       {/* Back to Home link always visible top left */}
-      <a href="/" className="absolute top-6 left-6 text-xs text-zinc-400 hover:text-white bg-zinc-900/80 px-3 py-2 rounded shadow transition-colors font-semibold">← Back to Home</a>
-      <div className="max-w-2xl w-full bg-[#121212] border border-white/5 p-8 md:p-12 rounded-xl shadow-lg">
+      <a href="/" className="absolute top-6 left-6 text-xs dark:text-zinc-400 text-gray-500 dark:hover:text-white hover:text-gray-800 dark:bg-zinc-900/80 bg-white/80 backdrop-blur-sm px-3 py-2 rounded shadow transition-colors font-semibold">← Back to Home</a>
+      <div className="max-w-2xl w-full dark:bg-[#121212] bg-white border dark:border-white/5 border-gray-200 p-8 md:p-12 rounded-xl shadow-lg transition-colors duration-500">
         {!submitted ? (
           <form 
             onSubmit={handleSubmit} 
@@ -171,25 +179,25 @@ export const StartProject: React.FC = () => {
             <input type="hidden" name="tier" value={form.tier} />
             <input type="text" name="bot-field" className="hidden" />
             <div>
-              <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">Start a Project</h2>
-              <p className="text-zinc-400 mb-4">This form helps scope your build and determine next steps.</p>
+              <h2 className="text-3xl font-bold dark:text-white text-gray-900 mb-2 tracking-tight transition-colors duration-500">Start a Project</h2>
+              <p className="dark:text-zinc-400 text-gray-500 mb-4 transition-colors duration-500">This form helps scope your build and determine next steps.</p>
               {tierLabel && (
-                <div className="text-xs text-zinc-500 mb-4">Selected tier: <span className="font-semibold text-white">{tierLabel}</span></div>
+                <div className="text-xs dark:text-zinc-500 text-gray-400 mb-4 transition-colors duration-500">Selected tier: <span className="font-semibold dark:text-white text-gray-900">{tierLabel}</span></div>
               )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Full name *</label>
-                <input name="fullName" value={form.fullName} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-shadow" required autoComplete="name" />
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Full name *</label>
+                <input name="fullName" value={form.fullName} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-shadow" required autoComplete="name" />
                 {errors.fullName && <div className="text-xs text-red-500 mt-1" role="alert">{errors.fullName}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Email *</label>
-                <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required autoComplete="email" />
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Email *</label>
+                <input name="email" type="email" value={form.email} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required autoComplete="email" />
                 {errors.email && <div className="text-xs text-red-500 mt-1">{errors.email}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Phone</label>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Phone</label>
                 <PhoneInput
                   international
                   defaultCountry="RW"
@@ -215,12 +223,12 @@ export const StartProject: React.FC = () => {
                 {errors.phone && <div className="text-xs text-red-500 mt-1" role="alert">{errors.phone}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Company / project name</label>
-                <input name="company" value={form.company} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-shadow" autoComplete="organization" />
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Company / project name</label>
+                <input name="company" value={form.company} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-shadow" autoComplete="organization" />
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Role *</label>
-                <select name="role" value={form.role} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Role *</label>
+                <select name="role" value={form.role} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required>
                   <option value="">Select role</option>
                   <option value="Business owner">Business owner</option>
                   <option value="Founder">Founder</option>
@@ -230,8 +238,8 @@ export const StartProject: React.FC = () => {
                 {errors.role && <div className="text-xs text-red-500 mt-1">{errors.role}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Project type *</label>
-                <select name="projectType" value={form.projectType} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Project type *</label>
+                <select name="projectType" value={form.projectType} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required>
                   <option value="">Select type</option>
                   <option value="Business website">Business website</option>
                   <option value="MVP">MVP</option>
@@ -241,8 +249,8 @@ export const StartProject: React.FC = () => {
                 {errors.projectType && <div className="text-xs text-red-500 mt-1">{errors.projectType}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Goal *</label>
-                <select name="goal" value={form.goal} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Goal *</label>
+                <select name="goal" value={form.goal} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required>
                   <option value="">Select goal</option>
                   <option value="Credibility">Credibility</option>
                   <option value="Leads">Leads</option>
@@ -253,8 +261,8 @@ export const StartProject: React.FC = () => {
                 {errors.goal && <div className="text-xs text-red-500 mt-1">{errors.goal}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Project stage *</label>
-                <select name="stage" value={form.stage} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Project stage *</label>
+                <select name="stage" value={form.stage} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required>
                   <option value="">Select stage</option>
                   <option value="Idea only">Idea only</option>
                   <option value="Early users">Early users</option>
@@ -263,8 +271,8 @@ export const StartProject: React.FC = () => {
                 {errors.stage && <div className="text-xs text-red-500 mt-1">{errors.stage}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Budget range *</label>
-                <select name="budget" value={form.budget} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Budget range *</label>
+                <select name="budget" value={form.budget} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required>
                   <option value="">Select budget</option>
                   <option value="Less than $300">Less than $300</option>
                   <option value="$300–$700">$300–$700</option>
@@ -275,8 +283,8 @@ export const StartProject: React.FC = () => {
                 {errors.budget && <div className="text-xs text-red-500 mt-1">{errors.budget}</div>}
               </div>
               <div>
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Timeline *</label>
-                <select name="timeline" value={form.timeline} onChange={handleChange} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" required>
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Timeline *</label>
+                <select name="timeline" value={form.timeline} onChange={handleChange} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" required>
                   <option value="">Select timeline</option>
                   <option value="ASAP">ASAP</option>
                   <option value="2–4 weeks">2–4 weeks</option>
@@ -286,8 +294,8 @@ export const StartProject: React.FC = () => {
                 {errors.timeline && <div className="text-xs text-red-500 mt-1">{errors.timeline}</div>}
               </div>
               <div className="md:col-span-2">
-                <label className="block text-xs font-bold text-zinc-400 mb-2">Additional notes</label>
-                <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} className="w-full bg-zinc-900 text-white p-3 rounded border border-white/10" />
+                <label className="block text-xs font-bold dark:text-zinc-400 text-gray-500 mb-2 transition-colors duration-500">Additional notes</label>
+                <textarea name="notes" value={form.notes} onChange={handleChange} rows={3} className="w-full dark:bg-zinc-900 bg-gray-100 dark:text-white text-gray-900 p-3 rounded border dark:border-white/10 border-gray-300 transition-colors duration-500" />
               </div>
             </div>
             <button type="submit" disabled={submitting} className="w-full py-4 px-6 text-[13px] font-bold rounded-none transition-all duration-300 uppercase tracking-[0.3em] bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
@@ -303,8 +311,8 @@ export const StartProject: React.FC = () => {
           </form>
         ) : (
           <div className="flex flex-col items-center justify-center min-h-[300px]" role="alert" aria-live="polite">
-            <h2 className="text-2xl font-bold text-white mb-4">Project request received</h2>
-            <p className="text-zinc-400 text-center mb-2">If it’s a good fit, you’ll receive next steps within 24–48 hours.</p>
+            <h2 className="text-2xl font-bold dark:text-white text-gray-900 mb-4 transition-colors duration-500">Project request received</h2>
+            <p className="dark:text-zinc-400 text-gray-500 text-center mb-2 transition-colors duration-500">If it’s a good fit, you’ll receive next steps within 24–48 hours.</p>
           </div>
         )}
       </div>
