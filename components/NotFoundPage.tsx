@@ -1,11 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 
 const NotFoundPage: React.FC = () => {
+  useEffect(() => {
+    const saved = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const shouldBeDark = saved ? saved === 'dark' : prefersDark;
+    document.documentElement.classList.toggle('dark', shouldBeDark);
+  }, []);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-dark-bg px-6">
+    <div className="min-h-screen flex items-center justify-center dark:bg-dark-bg bg-neutral px-6 transition-colors duration-500">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -13,10 +20,10 @@ const NotFoundPage: React.FC = () => {
         className="text-center max-w-md"
       >
         <div className="text-8xl font-heading font-bold text-primary mb-4">404</div>
-        <h1 className="text-2xl font-heading font-bold text-white mb-3">
+        <h1 className="text-2xl font-heading font-bold dark:text-white text-gray-900 mb-3 transition-colors duration-500">
           Page not found
         </h1>
-        <p className="text-dark-muted mb-8 leading-relaxed">
+        <p className="dark:text-dark-muted text-gray-500 mb-8 leading-relaxed transition-colors duration-500">
           The page you're looking for doesn't exist or has been moved.
           Let's get you back on track.
         </p>
