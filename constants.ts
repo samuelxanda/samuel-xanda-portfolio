@@ -3,6 +3,33 @@ import { Project, ServiceCategory, ProcessStep } from './types';
 export const PROJECTS: Project[] = [
 
   {
+    id: '5',
+    title: 'SalonPro',
+    description: 'A salon management platform for Rwandan salons. Appointments, clients, staff, and payments in RWF, with MTN MoMo, Airtel Money, and WhatsApp reminders.',
+    category: 'Full Stack',
+    imageUrl: '/salonpro.png',
+    tags: ['Next.js', 'React', 'Prisma', 'Tailwind'],
+    link: 'https://salonpro.me/'
+  },
+  {
+    id: '6',
+    title: 'StockFlow',
+    description: 'Inventory for retail shops and warehouses. Catch low stock early, keep every location in sync, and trace stock changes without spreadsheets.',
+    category: 'Full Stack',
+    imageUrl: '/stockflow.png',
+    tags: ['Next.js', 'React', 'Tailwind', 'InsForge'],
+    link: 'https://stockflow-two-livid.vercel.app/'
+  },
+  {
+    id: '7',
+    title: 'Creative Rock',
+    description: 'A furniture storefront for Creative Rock in Kigali. Shoppers browse the collection, then reach the shop through Shop, About, and Contact.',
+    category: 'WEBSITE DEVELOPMENT',
+    imageUrl: '/creative-rock.jpg',
+    tags: ['Next.js', 'React', 'Tailwind'],
+    link: 'https://creative-rock.vercel.app/'
+  },
+  {
     id: '4',
     title: 'Youth Innovators Hub',
     description: 'A platform for youth to practice their Tech Skills and collaborate with each other. We successfully hosted 3 events and onboarded over 300 student users.',
@@ -25,7 +52,7 @@ export const PROJECTS: Project[] = [
     id: '2',
     title: 'FlameStop Fire Solution',
     description: 'a fire safety solution for installing and monitoring fire extinguishers in residential and commercial buildings. Improved user engagement by 25% through intuitive design and seamless navigation.',
-    category: 'UI/UX Design',
+    category: 'WEBSITE DEVELOPMENT',
     imageUrl: '/flamestop.jpg',
     tags: ['React', 'Tailwind'],
     link: 'https://flamestopfiresolution.com/'
@@ -34,28 +61,11 @@ export const PROJECTS: Project[] = [
     id: '3',
     title: 'Enoben Catering',
     description: 'a cartering service platform that allows users to browse menus, place orders, and manage bookings online. Enhanced the visual appeal and usability, leading to a 20% increase in customer retention.',
-    category: 'UX/UI Design & Frontend Dev',
+    category: 'WEBSITE DEVELOPMENT',
     imageUrl: '/enoben.jpg',
     tags: ['React', 'Tailwind'], 
     link: 'https://enobencatering.netlify.app/'
     
-  },
-  {
-    id: '5',
-    title: 'Virtual First Responder',
-    description: 'AI-powered emergency support platform providing immediate first-aid guidance, triage assistance, and critical instructions before medical professionals arrive.',
-    category: 'Full Stack',
-    imageUrl: '/vfr.jpg',
-    tags: ['Next.js'],
-    link: 'https://vfr-theta.vercel.app/'
-  },
-  {
-    id: '6',
-    title: 'EduTech Platform App',
-    description: 'Learning management system designed for remote education accessibility.',
-    category: 'EduTech',
-    imageUrl: '/vr.jpg',
-    tags: ['Figma', 'Prototyping'],
   },
 ];
 
