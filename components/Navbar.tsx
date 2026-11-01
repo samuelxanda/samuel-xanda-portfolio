@@ -1,16 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface NavbarProps {
   activeSection: number;
   setActiveSection: (index: number) => void;
   sections: string[];
-  isDark: boolean;
-  toggleTheme: () => void;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sections, isDark, toggleTheme }) => {
+const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sections }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   // Close mobile menu on Escape key
@@ -54,26 +52,10 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, setActiveSection, sectio
               {label}
             </button>
           ))}
-          {/* Theme Toggle - Desktop */}
-          <button
-            onClick={toggleTheme}
-            className="ml-4 p-2 rounded-full dark:text-gray-300 text-gray-700 dark:hover:bg-white/15 hover:bg-gray-200/80 transition-all duration-300 active:scale-90"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
         </div>
 
         {/* Mobile Toggle */}
         <div className="flex items-center gap-2">
-          {/* Theme Toggle - Mobile */}
-          <button
-            onClick={toggleTheme}
-            className="md:hidden p-2 rounded-full dark:text-gray-300 text-gray-700 dark:hover:bg-white/15 hover:bg-gray-200/80 transition-all duration-300 active:scale-90"
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
           <button
             className="md:hidden dark:text-white text-gray-900 transition-colors duration-500"
             onClick={() => setIsMobileOpen(!isMobileOpen)}

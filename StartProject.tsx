@@ -27,14 +27,6 @@ function useQuery() {
 }
 
 export const StartProject: React.FC = () => {
-  // Theme initialization
-  useEffect(() => {
-    const saved = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const shouldBeDark = saved ? saved === 'dark' : prefersDark;
-    document.documentElement.classList.toggle('dark', shouldBeDark);
-  }, []);
-
   const query = useQuery();
   const tierId = query.get('tier');
   const tierLabel = getTierLabel(tierId);

@@ -1,16 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 
 const NotFoundPage: React.FC = () => {
-  useEffect(() => {
-    const saved = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const shouldBeDark = saved ? saved === 'dark' : prefersDark;
-    document.documentElement.classList.toggle('dark', shouldBeDark);
-  }, []);
-
   return (
     <div className="min-h-screen flex items-center justify-center dark:bg-dark-bg bg-neutral px-6 transition-colors duration-500">
       <motion.div

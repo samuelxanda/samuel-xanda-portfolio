@@ -66,25 +66,6 @@ function AppContent() {
 
   const sections = ['home', 'about', 'projects', 'service', 'contact'];
 
-  // Theme state — initialized immediately from localStorage / system preference
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = localStorage.getItem('theme');
-    if (saved) return saved === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content',
-      isDark ? '#121212' : '#ffffff'
-    );
-  }, [isDark]);
-
-  const toggleTheme = () => setIsDark(prev => !prev);
-
   // Scroll spy to detect active section
   useEffect(() => {
     const handleScroll = () => {
@@ -127,8 +108,6 @@ function AppContent() {
         activeSection={activeSection}
         setActiveSection={navigateToSection}
         sections={sections}
-        isDark={isDark}
-        toggleTheme={toggleTheme}
       />
       <ScrollToTop />
       {/* Main Vertical Scroll Container */}
