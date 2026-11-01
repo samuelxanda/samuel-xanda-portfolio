@@ -10,7 +10,7 @@ interface HeroProps {
 
 const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
   return (
-    <section className="min-h-[100dvh] w-full flex items-center justify-center px-6 relative overflow-hidden bg-neutral dark:bg-dark-bg transition-colors duration-500">
+    <section className="min-h-[100dvh] w-full flex items-start lg:items-center justify-center px-6 py-24 lg:py-0 relative overflow-hidden bg-neutral dark:bg-dark-bg transition-colors duration-500">
       
       {/* Background Decor */}
       <div aria-hidden="true" className="absolute top-0 right-0 w-[50vw] h-[50vh] bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] rounded-full pointer-events-none" />
@@ -24,13 +24,13 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="space-y-6 pt-20 lg:pt-0 text-center lg:text-left"
+          className="min-w-0 space-y-6 text-center lg:text-left"
         >
           <div>
-                      <h1 className="text-5xl md:text-7xl font-heading font-bold text-secondary dark:text-white leading-tight">
+            <h1 className="max-w-full break-words font-heading font-bold leading-[1.05] text-secondary dark:text-white text-[clamp(1.75rem,8vw,3rem)] lg:text-6xl xl:text-7xl">
               NIYOMUGABO Samuel,
-              <span className="md:whitespace-nowrap block md:inline italic text-2xl md:text-3xl font-semibold text-accent dark:text-gray-300 animate-wiggle">
-              &nbsp; a.k.a Samuel Xanda
+              <span className="mt-2 block text-[clamp(1.125rem,4.5vw,1.875rem)] font-semibold italic leading-snug text-accent dark:text-gray-300 md:mt-0 md:inline md:whitespace-nowrap md:text-3xl">
+                a.k.a Samuel Xanda
               </span>
             </h1>
             
@@ -57,7 +57,7 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
             <button 
               onClick={() => {
                 trackEvent('hero_cta_click', { target: 'contact' });
-                setActiveSection(3);
+                setActiveSection(4);
               }}
               className="px-8 py-3 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-secondary dark:text-white rounded-full font-semibold shadow-sm hover:border-primary hover:text-primary dark:hover:text-primary transition-all flex items-center gap-2"
             >
@@ -77,16 +77,16 @@ const Hero: React.FC<HeroProps> = ({ setActiveSection }) => {
           role="img"
           aria-label="Samuel Xanda portrait photograph"
         >
-          <div className="relative w-64 h-64 md:w-96 md:h-96">
+          <div className="relative mx-auto h-64 w-64 overflow-hidden md:h-96 md:w-96 lg:overflow-visible">
             {/* Profile image with gradient mask */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 1.2, ease: "easeInOut", delay: 0.5 }}
-                className="w-[60vw] max-w-[744px] h-auto aspect-[744/992] rounded-xl shadow-2xl bg-cover bg-center"
+                className="h-full w-full rounded-xl bg-cover bg-center shadow-2xl lg:aspect-[744/992] lg:h-auto lg:w-[min(60vw,744px)] lg:max-w-[744px]"
                 style={{
-                  backgroundImage: `url(Hero.jpeg)`,
+                  backgroundImage: `url(/Hero.jpeg)`,
                   WebkitMaskImage: "linear-gradient(135deg, transparent 0%, black 100%)",
                   WebkitMaskRepeat: "no-repeat",
                   WebkitMaskSize: "cover",
