@@ -1,0 +1,1504 @@
+/* Glassy UI styles live in the components layer, below Tailwind utilities, so
+   a className such as rounded-xl or p-8 overrides the library default. These
+   statements repeat Tailwind 4's own layer order, so it holds even when this
+   file loads before Tailwind. */
+@layer properties;
+@layer theme, base, components, utilities;
+
+@property --lg-fresnel {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+@property --lg-specular {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+@property --lg-refraction-scale {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+@property --lg-refraction-blur {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+@property --lg-rim-width-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-highlight-strength {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+@property --lg-rim-micro-mask {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-rim-corner-mask {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-micro-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-corner-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-ca-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-ca-offset-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-rim-thickness {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-rim-alpha-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-tangent-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-debug-highlight-scale {
+  syntax: '<number>';
+  initial-value: 1;
+  inherits: true;
+}
+
+@property --lg-bg {
+  syntax: '<color>';
+  initial-value: #1c1c1e;
+  inherits: true;
+}
+
+@property --lg-panel {
+  syntax: '<color>';
+  initial-value: rgba(255, 255, 255, 0.04);
+  inherits: true;
+}
+
+/* How high a button's glass rests above the page: 1 at rest, lower under a
+   pointer, nearly down while pressed. Its shadow and the light it lets
+   through follow the height; the glass itself stays put. Registered so the
+   height eases instead of jumping. */
+
+/* Where the light on a prominent button comes from: 0deg straight overhead. A
+   pointer swings it over to the top left. Registered so the light eases
+   across instead of jumping. */
+
+/* Glass scene material. Registered so the renderer reads resolved values and
+   tints can transition; engines without @property resolve them by probe. */
+@property --lg-scene-tint {
+  syntax: '<color>';
+  initial-value: transparent;
+  inherits: false;
+}
+
+/* A well's depth and rim width: see GlassScene's data-lg-scene-well. */
+
+@layer base {
+  :where(.lg-glass-surface > *) {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+@layer components {
+  :root {
+    /* Core Physics: the frost every glass layer reads. Controls, alerts, badges and
+       dock labels cap the blur at their own size and follow the rest. */
+    --lg-glass-blur: 20px;
+    --lg-glass-sat: 1.8;
+    --lg-glass-contrast: 0.9;
+    --lg-glass-brightness: 1;
+    --lg-glass-alpha: 0.02;
+    --lg-bg: #1c1c1e;
+    --lg-panel: rgba(255, 255, 255, 0.04);
+    --lg-foreground: #f5f5f7;
+    --lg-muted-foreground: #e5e5ea;
+    --lg-border: rgba(245, 245, 247, 0.22);
+    --lg-control-surface: rgba(245, 245, 247, 0.08);
+    --lg-control-surface-hover: rgba(245, 245, 247, 0.14);
+    --lg-opaque-surface: #2c2c2e;
+    /* Floating layers keep 4.5:1 text contrast over a pure white or black backdrop. */
+    --lg-overlay-surface: rgb(44 44 46 / 0.78);
+    --lg-scrim: rgb(0 0 0 / 0.45);
+    /* Slabs are clear glass. The page shows through, dimmed by brightness so
+       muted text keeps 4.5:1 over pure white. The lens rim is dimmed less, but
+       never above what holds that bar at the very edge. */
+    --lg-slab-tint: rgb(28 28 30 / 0.3);
+    --lg-slab-brightness: 0.38;
+    --lg-slab-rim-brightness: 0.46;
+    --lg-slab-blur: 3;
+    /* The header is a clearer slab. Its links sit clear of the rim, so the rim
+       lets the page through undimmed, bent and split into colour, while the top
+       keeps muted links at 4.5:1 over pure white. */
+    --lg-header-tint: rgb(28 28 30 / 0.35);
+    --lg-header-brightness: 0.55;
+    --lg-header-rim-brightness: 1;
+    /* Familiar blue for actions; Vermilion belongs to the brand and artwork. */
+    --lg-accent: #0067d9;
+    --lg-accent-foreground: #ffffff;
+    /* Prominent buttons are blue glass. The tint recolours whatever lies
+       behind them and caps how bright it can get, so white text keeps 4.5:1
+       over any backdrop. The fill stands in where there is no glass: reduced
+       transparency, forced colours and a GlassScene. */
+    --lg-prominent-fill: #0067d9;
+    --lg-prominent-tint: grayscale(1) contrast(0.4) brightness(0.55) sepia(1) hue-rotate(174deg)
+      saturate(6) brightness(1.12);
+    --lg-prominent-glow: 178 214 255;
+    --lg-prominent-shade: 4 33 65;
+    /* Focus stays neutral so it does not read as a blue selected state. */
+    --lg-focus-ring: #b8b8be;
+    --lg-invalid: #ff7a8e;
+    --lg-disabled-opacity: 0.45;
+    --lg-motion-duration: 200ms;
+    /* Springy settle for presses, toggles and moving indicators */
+    --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --lg-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+    /* Exits ease in and run shorter than the arrivals they undo */
+    --lg-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+    /* System controls: the resting track, the switch's on state and the white
+       knob that turns to clear glass under a finger */
+    --lg-track: rgb(118 118 128 / 0.36);
+    --lg-switch-on: #0067d9;
+    --lg-knob: #ffffff;
+    --lg-knob-shadow:
+      0 2px 6px rgb(28 28 30 / 0.16), 0 1px 2px rgb(28 28 30 / 0.1),
+      0 0 0 0.5px rgb(28 28 30 / 0.05);
+
+    /* The fixed light the CSS glass is lit by: where its highlight sits (0 to
+       1 across the glass), the direction it strikes the rims from, and its
+       strength. The glass never follows the pointer. */
+    --lg-light-x: 0.5;
+    --lg-light-y: 0.5;
+    --lg-light-dir-x: 0;
+    --lg-light-dir-y: 0;
+    --lg-light-level: 0;
+
+    /* Theme Colors */
+    --lg-ink-dark: #ffffff;
+    --lg-ink-light: #000000;
+    --lg-fresnel: 0;
+    --lg-specular: 0;
+    --lg-refraction-scale: 24;
+    --lg-refraction-blur: 16;
+
+    /* Edge reflex: strength of the lit bevel and of the shaded inner edge */
+    --lg-reflex-light: 0.42;
+    --lg-reflex-dark: 1.4;
+    --lg-button-reflex-light: 0.7;
+    --lg-sheen-alpha: 0.05;
+
+    /* Specular edge: a hairline ring brightest where the light enters (top
+       left), with a softer counter highlight on the far edge. The glow is the
+       light caught inside the glass thickness. */
+    --lg-rim-width: 1px;
+    --lg-specular-peak: 0.45;
+    --lg-specular-counter: 0.22;
+    --lg-specular-floor: 0.07;
+    --lg-glow-alpha: 0.06;
+
+    /* Lighting & Depth: outer shadows only, the glass edge lives in --lg-glass-rim */
+    --lg-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 8px 24px -4px rgb(0 0 0 / 0.28);
+    --lg-shadow-raised: 0 2px 6px rgb(0 0 0 / 0.2), 0 30px 60px -18px rgb(0 0 0 / 0.55);
+    --lg-input-shadow: inset 0 1px 2px rgb(0 0 0 / 0.24), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+
+    /* Chromium edge lens, read as plain numbers by useLensFilter:
+       depth scales the edge bend, blur is the frost radius in px. */
+    --lg-lens-depth: 1;
+    --lg-lens-blur: 6;
+    --lg-lens-saturation: 1.5;
+    --lg-lens-bevel: 0;
+    --lg-lens-thickness: 0;
+    --lg-lens-ior: 1.5;
+    --lg-lens-dispersion: 0.16;
+    --lg-lens-body-brightness: 1;
+    --lg-lens-rim-brightness: 1;
+    --lg-glass-thickness: 1;
+
+    --lg-noise-alpha: 0.03;
+
+    --lg-radius-md: 16px;
+    --lg-radius-lg: 24px;
+
+    /* Glass scene: shadow and highlight strength, and extra white in the tint. */
+    --lg-scene-shadow: 0.34;
+    --lg-scene-highlight: 1;
+    --lg-scene-tint-boost: 0;
+
+    --lg-noise-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"%3E%3Cfilter id="grain"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3CfeColorMatrix type="saturate" values="0"/%3E%3C/filter%3E%3Crect width="120" height="120" filter="url(%23grain)" opacity="0.5"/%3E%3C/svg%3E');
+  }
+
+  [data-lg-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* Light theme */
+  [data-lg-theme='light'] {
+    color-scheme: light;
+    --lg-bg: #faf9f7;
+    --lg-panel: rgba(255, 255, 255, 0.5);
+    --lg-glass-alpha: 0.15;
+    --lg-glass-blur: 16px;
+    --lg-glass-contrast: 1;
+    --lg-glass-sat: 1.6;
+    --lg-glass-brightness: 1.06;
+    --lg-ink-dark: #222224;
+    --lg-ink-light: #222224;
+    --lg-ink: var(--lg-ink-dark);
+    --lg-foreground: #222224;
+    --lg-muted-foreground: #505055;
+    --lg-border: rgba(0, 0, 0, 0.14);
+    --lg-control-surface: rgba(255, 255, 255, 0.72);
+    --lg-control-surface-hover: rgba(255, 255, 255, 0.95);
+    --lg-opaque-surface: #ffffff;
+    --lg-overlay-surface: rgb(255 255 255 / 0.82);
+    --lg-scrim: rgb(0 0 0 / 0.16);
+    --lg-slab-tint: rgb(255 255 255 / 0.8);
+    --lg-slab-brightness: 1;
+    --lg-slab-rim-brightness: 1;
+    --lg-slab-blur: 3;
+    /* The tint alone keeps muted header links at 4.5:1 over pure black. */
+    --lg-header-tint: rgb(255 255 255 / 0.77);
+    --lg-header-brightness: 1;
+    --lg-header-rim-brightness: 1;
+    --lg-accent: #0067d9;
+    --lg-prominent-tint: grayscale(1) contrast(0.5) brightness(0.35) sepia(1) hue-rotate(172deg)
+      saturate(6) brightness(1.4);
+    --lg-focus-ring: #66666a;
+    --lg-invalid: #c4153f;
+    --lg-track: rgb(118 118 128 / 0.2);
+    --lg-switch-on: #0067d9;
+    --lg-noise-alpha: 0.02;
+    --lg-reflex-light: 1;
+    --lg-reflex-dark: 0.8;
+    --lg-button-reflex-light: 1;
+    --lg-sheen-alpha: 0.08;
+    --lg-specular-peak: 0.7;
+    --lg-specular-counter: 0.55;
+    --lg-specular-floor: 0.35;
+    --lg-glow-alpha: 0.14;
+    --lg-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px -6px rgb(0 0 0 / 0.14);
+    --lg-shadow-raised: 0 2px 6px rgb(0 0 0 / 0.06), 0 28px 56px -18px rgb(0 0 0 / 0.26);
+    --lg-input-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.8);
+
+    --lg-refraction-scale: 24;
+    --lg-refraction-blur: 20;
+    --lg-fresnel: 0.1;
+    --lg-specular: 0.05;
+    --lg-highlight-strength: 0.1;
+
+    /* The light sits a little above centre and catches the top rims. */
+    --lg-light-y: 0.3;
+    --lg-light-dir-y: -0.35;
+    --lg-light-level: 0.15;
+
+    --lg-scene-shadow: 0.16;
+    --lg-scene-tint-boost: 0.06;
+  }
+
+  [data-lg-theme='dark'][data-lg-mode='clear'] {
+    --lg-glass-alpha: 0.02;
+    --lg-glass-sat: 1.8;
+    --lg-glass-contrast: 0.9;
+  }
+
+  [data-lg-theme='dark'][data-lg-mode='tinted'] {
+    --lg-glass-alpha: 0.12;
+    --lg-glass-sat: 1.5;
+    --lg-glass-contrast: 0.9;
+  }
+
+  [data-lg-theme='light'][data-lg-mode='clear'] {
+    --lg-glass-alpha: 0.08;
+    --lg-glass-sat: 1.8;
+    --lg-glass-contrast: 1.02;
+    --lg-glass-blur: 20px;
+  }
+
+  [data-lg-theme='light'][data-lg-mode='tinted'] {
+    --lg-glass-alpha: 0.25;
+    --lg-glass-sat: 1.4;
+    --lg-glass-contrast: 1;
+    --lg-glass-blur: 14px;
+  }
+
+  /* Tinted slabs frost harder and hold a denser tint; the rim still lets more
+     light through. The header matches the other slabs. */
+  [data-lg-theme='dark'][data-lg-mode='tinted'] {
+    --lg-slab-tint: rgb(28 28 30 / 0.55);
+    --lg-slab-brightness: 0.55;
+    --lg-slab-rim-brightness: 0.65;
+    --lg-slab-blur: 14;
+    --lg-header-tint: rgb(28 28 30 / 0.55);
+    --lg-header-brightness: 0.55;
+    --lg-header-rim-brightness: 0.65;
+  }
+
+  [data-lg-theme='light'][data-lg-mode='tinted'] {
+    --lg-slab-tint: rgb(255 255 255 / 0.9);
+    --lg-slab-blur: 14;
+    --lg-header-tint: rgb(255 255 255 / 0.9);
+  }
+
+  [data-lg-mode='tinted'] {
+    --lg-glass-alpha: 0.72;
+    --lg-glass-blur: 32px;
+    --lg-glass-sat: 1.4;
+    --lg-glass-contrast: 0.9;
+    --lg-lens-blur: 10;
+  }
+
+  /* Increased contrast keeps the glass and makes it predominantly black or
+     white, as the system's own glass does: dark glass dims what lies behind it
+     and light glass frosts denser, so text keeps 7:1 over any backdrop, and
+     muted text gets full contrast. Dark glass adds no white of its own, and
+     its Chromium lens dims as its frost does. Toasts and tooltips darken. A
+     ring in the text colour edges the glass (see Increased contrast below).
+     The dimming outranks the quality settings, which still lighten the frost. */
+  @media (prefers-contrast: more) {
+    [data-lg-theme='dark'],
+    [data-lg-theme='dark'][data-lg-mode],
+    [data-lg-theme='dark'][data-lg-mode][data-lg-quality] {
+      --lg-muted-foreground: var(--lg-foreground);
+      --lg-glass-alpha: 0.02;
+      --lg-glass-brightness: 0.22;
+      --lg-glass-contrast: 1;
+      --lg-sheen-alpha: 0;
+      --lg-lens-body-brightness: var(--lg-glass-brightness);
+      --lg-lens-rim-brightness: var(--lg-glass-brightness);
+      --lg-overlay-surface: rgb(28 28 30 / 0.88);
+      --lg-slab-tint: rgb(28 28 30 / 0.55);
+      --lg-slab-brightness: 0.5;
+      --lg-slab-rim-brightness: 0.65;
+      --lg-slab-blur: 14;
+      --lg-header-tint: rgb(28 28 30 / 0.55);
+      --lg-header-brightness: 0.5;
+      --lg-header-rim-brightness: 0.65;
+    }
+
+    [data-lg-theme='light'],
+    [data-lg-theme='light'][data-lg-mode] {
+      --lg-muted-foreground: var(--lg-foreground);
+      --lg-glass-alpha: 0.7;
+      --lg-slab-tint: rgb(255 255 255 / 0.9);
+      --lg-slab-blur: 14;
+      --lg-header-tint: rgb(255 255 255 / 0.9);
+    }
+  }
+
+  :root[data-lg-quality='low'] {
+    --lg-scene-highlight: 0.6;
+    --lg-glass-blur: 6px;
+    --lg-glass-sat: 1.05;
+    --lg-glass-contrast: 1;
+    --lg-glass-brightness: 1;
+    --lg-refraction-scale: 0;
+    --lg-refraction-blur: 0;
+    --lg-highlight-strength: 0;
+    --lg-lens-depth: 0;
+  }
+
+  /* Touch devices and reduced-motion settings land here. The colour split costs six
+     more filter passes a frame on every lens in view, so it is left out. */
+  :root[data-lg-quality='medium'] {
+    --lg-lens-dispersion: 0;
+    --lg-glass-blur: 12px;
+    --lg-glass-sat: 1.4;
+    --lg-glass-contrast: 0.96;
+    --lg-refraction-scale: 10;
+    --lg-refraction-blur: 8;
+  }
+
+  :root[data-lg-quality='high'] {
+    --lg-refraction-scale: 16;
+    --lg-refraction-blur: 10;
+  }
+
+  :root[data-lg-reduce-transparency='1'] {
+    --lg-glass-blur: 0px;
+    --lg-glass-alpha: 0.95;
+    --lg-noise-alpha: 0.01;
+    --lg-glass-contrast: 1;
+    --lg-glass-sat: 1;
+    --lg-glass-brightness: 1;
+    --lg-refraction-scale: 0;
+    --lg-lens-depth: 0;
+  }
+
+  [data-lg-theme='dark'][data-lg-reduce-transparency='1'] {
+    --lg-opaque-surface: #2c2c2e;
+    --lg-control-surface: #3a3a3c;
+    --lg-control-surface-hover: #48484a;
+    --lg-track: #48484a;
+  }
+
+  [data-lg-theme='light'][data-lg-reduce-transparency='1'] {
+    --lg-opaque-surface: #ffffff;
+    --lg-control-surface: #f0f0f2;
+    --lg-control-surface-hover: #e3e3e7;
+    --lg-track: #e6e6e9;
+  }
+
+  [data-lg-reduce-motion='1'] {
+    --lg-motion-duration: 0ms;
+  }
+
+  [data-lg-reduce-motion='1'] *,
+  [data-lg-reduce-motion='1'] *::before,
+  [data-lg-reduce-motion='1'] *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+
+  /* A switch still shows its own change, in a short plain slide and a colour
+     fade: no spring, swell or glass. Everything else holds still. */
+
+  [data-lg-reduce-motion='1'] .lg-glass-surface::after {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --lg-motion-duration: 0ms;
+    }
+
+    .lg-glass-surface,
+    .lg-glass-surface::after,
+    .lg-refraction-background,
+    .lg-noise,
+    .lg-lens {
+      animation-duration: 0ms !important;
+      transition-duration: 0ms !important;
+    }
+
+    .lg-glass-surface::after,
+    .lg-refraction-background {
+      transform: none !important;
+    }
+  }
+
+  @keyframes lg-grain {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    20% {
+      transform: translate3d(-2%, 2%, 0);
+    }
+    40% {
+      transform: translate3d(-2%, -2%, 0);
+    }
+    60% {
+      transform: translate3d(2%, -2%, 0);
+    }
+    80% {
+      transform: translate3d(2%, 2%, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* ============================================
+     Glass edge
+     Two layers make every glass edge. The bevel is an inset shadow stack: the
+     light caught in the glass thickness, a bright bevel on the lit top-left, a
+     softer counter-bevel, a shaded inner reflex, a faint chromatic fringe and
+     a highlight cast by the fixed light. The specular ring is a masked
+     hairline lit from the top left, with a glint where that light sits. Custom
+     properties resolve on the declaring element, so surfaces and buttons feed
+     both their own tokens.
+     ============================================ */
+
+  .lg-glass-surface {
+    --lg-rim-gain: calc(
+      var(--lg-rim-tangent-alpha, 1) * var(--lg-debug-tangent-scale, 1) *
+        var(--lg-rim-micro-mask, 1) * var(--lg-debug-micro-scale, 1) *
+        var(--lg-rim-corner-mask, 1) * var(--lg-debug-corner-scale, 1) *
+        var(--lg-debug-rim-alpha-scale, 1)
+    );
+    --lg-glass-rim:
+      inset 0 0 calc(12px * var(--lg-rim-scale)) calc(-4px * var(--lg-rim-scale))
+        rgb(255 255 255 / calc(var(--lg-glow-alpha) * var(--lg-rim-gain))),
+      inset calc(1.5px * var(--lg-rim-scale)) calc(2.5px * var(--lg-rim-scale))
+        calc(1px * var(--lg-rim-scale)) -2px rgb(255 255 255 / calc(var(--lg-rim-light) * 0.7)),
+      inset calc(-1.5px * var(--lg-rim-scale)) calc(-2px * var(--lg-rim-scale))
+        calc(1px * var(--lg-rim-scale)) -2px rgb(255 255 255 / calc(var(--lg-rim-light) * 0.55)),
+      inset -0.3px -1px 4px 0 rgb(0 0 0 / calc(var(--lg-rim-dark) * 0.1)),
+      inset -1.5px 2.5px 0 -2px rgb(0 0 0 / calc(var(--lg-rim-dark) * 0.14)),
+      inset 0 3px 4px -2px rgb(0 0 0 / calc(var(--lg-rim-dark) * 0.14)),
+      inset var(--lg-rim-ca-offset) 0 3px -1px rgb(80 160 255 / var(--lg-rim-ca-alpha)),
+      inset calc(-1 * var(--lg-rim-ca-offset)) 0 3px -1px rgb(255 90 150 / var(--lg-rim-ca-alpha)),
+      inset var(--lg-rim-offset-x) var(--lg-rim-offset-y) 3px rgb(255 255 255 / var(--lg-rim-alpha));
+    /* to bottom right keeps both highlights on the corners at any aspect
+       ratio; a fixed angle would smear them along a wide pill. */
+    --lg-specular-ring:
+      radial-gradient(
+        circle at calc(var(--lg-light-x) * 100%) calc(var(--lg-light-y) * 100%),
+        rgb(255 255 255 / calc(var(--lg-light-level) * 0.85)),
+        transparent 42%
+      ),
+      linear-gradient(
+        to bottom right,
+        rgb(255 255 255 / calc(var(--lg-specular-peak) * var(--lg-rim-gain))) 0%,
+        rgb(255 255 255 / calc(var(--lg-specular-floor) * var(--lg-rim-gain))) 32%,
+        rgb(255 255 255 / calc(var(--lg-specular-floor) * var(--lg-rim-gain))) 68%,
+        rgb(255 255 255 / calc(var(--lg-specular-counter) * var(--lg-rim-gain))) 100%
+      );
+  }
+
+  /* Glass Surface - Global Refraction */
+  .lg-glass-surface {
+    --lg-thickness: calc(1 + var(--lg-light-strength) * 0.35);
+    --lg-surface-blur-base: calc(var(--lg-glass-blur) * var(--lg-thickness));
+    --lg-surface-blur: var(--lg-surface-blur-base);
+    --lg-surface-alpha: var(--lg-glass-alpha);
+    --lg-surface-lift: 0;
+    --lg-light-strength: calc(var(--lg-light-level) * 0.45);
+    /* Bevel thickness (scaled by distance-aware factor) */
+    --lg-rim-scale: calc(var(--lg-rim-width-scale, 1) * var(--lg-debug-rim-thickness, 1));
+    --lg-rim-offset-max: 4.5px;
+    --lg-rim-offset-max-scaled: calc(var(--lg-rim-offset-max) * var(--lg-rim-scale));
+    --lg-rim-tangent-alpha: 1;
+    --lg-rim-micro-mask: 1;
+    --lg-rim-corner-mask: 1;
+    --lg-rim-ca-offset: calc(2px * var(--lg-debug-ca-offset-scale, 1));
+    --lg-rim-ca-alpha: calc(0.06 * var(--lg-debug-ca-scale, 1));
+    --lg-rim-offset-x: clamp(
+      calc(-1 * var(--lg-rim-offset-max-scaled)),
+      calc(
+        var(--lg-light-dir-x) * -1 * var(--lg-rim-offset-max-scaled) *
+          (0.6 + var(--lg-light-strength))
+      ),
+      var(--lg-rim-offset-max-scaled)
+    );
+    --lg-rim-offset-y: clamp(
+      calc(-1 * var(--lg-rim-offset-max-scaled)),
+      calc(
+        var(--lg-light-dir-y) * -1 * var(--lg-rim-offset-max-scaled) *
+          (0.6 + var(--lg-light-strength))
+      ),
+      var(--lg-rim-offset-max-scaled)
+    );
+    --lg-rim-light: calc(var(--lg-reflex-light) * var(--lg-rim-gain));
+    --lg-rim-dark: var(--lg-reflex-dark);
+    --lg-rim-alpha: calc(
+      (0.05 + var(--lg-light-strength) * 0.12 + var(--lg-fresnel, 0) * 0.35 + var(--lg-specular) *
+          0.32) *
+        var(--lg-rim-gain)
+    );
+
+    position: relative;
+    border-radius: var(--lg-panel-radius, var(--lg-radius-lg));
+    isolation: isolate;
+    background: transparent;
+    color: var(--lg-foreground);
+    transition:
+      box-shadow var(--lg-motion-duration) ease,
+      transform var(--lg-motion-duration) ease;
+    box-shadow: var(--lg-panel-elevation-shadow, var(--lg-shadow));
+    overflow: hidden;
+    /* Layout or paint containment would turn a subgrid inside the glass back
+       into a grid of its own. The overflow and isolation above already clip
+       and isolate the glass. */
+    contain: style;
+  }
+
+  .lg-glass-surface[data-lg-preset='subtle'] {
+    --lg-surface-blur: min(var(--lg-surface-blur-base), 8px);
+    --lg-surface-alpha: max(var(--lg-glass-alpha), 0.06);
+    --lg-rim-offset-max: 1.5px;
+  }
+
+  .lg-glass-surface[data-lg-preset='standard'] {
+    --lg-surface-blur: min(var(--lg-surface-blur-base), 14px);
+    --lg-surface-alpha: max(var(--lg-glass-alpha), 0.08);
+  }
+
+  .lg-glass-surface[data-lg-preset='prominent'] {
+    --lg-surface-blur: min(var(--lg-surface-blur-base), 18px);
+    --lg-surface-alpha: max(var(--lg-glass-alpha), 0.12);
+  }
+
+  .lg-glass-surface[data-lg-preset='control'] {
+    --lg-surface-blur: min(var(--lg-surface-blur-base), 10px);
+    --lg-surface-alpha: max(var(--lg-glass-alpha), 0.08);
+    --lg-rim-offset-max: 1.25px;
+  }
+
+  .lg-glass-surface[data-lg-preset='showcase'] {
+    --lg-surface-blur: min(var(--lg-surface-blur-base), 24px);
+  }
+
+  /* An interactive surface brightens a touch on hover, wherever the pointer
+     rests on it. */
+  .lg-glass-surface[data-lg-interactive='true']:hover {
+    --lg-surface-lift: 0.04;
+  }
+
+  /* The lift eases in and out. Other frost has no transition, so it changes
+     with a theme or preference switch at once. */
+  .lg-glass-surface[data-lg-interactive='true']::before {
+    transition: background-color var(--lg-motion-duration) ease;
+  }
+
+  /* Panel shapes and spacing. Component defaults live here rather than in
+     className utilities, so a consumer's p-4 or rounded-none always wins. */
+  .lg-panel--panel {
+    --lg-panel-radius: var(--lg-radius-lg);
+    padding: 1.5rem;
+  }
+
+  .lg-panel--card {
+    --lg-panel-radius: var(--lg-radius-md);
+    padding: 1.25rem;
+  }
+
+  .lg-panel--pill {
+    --lg-panel-radius: 9999px;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .lg-panel--raised {
+    --lg-panel-elevation-shadow: var(--lg-shadow-raised);
+  }
+
+  .lg-refraction-filter {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* The generated scene sits under the frost layer, which then drops its
+     backdrop blur and lays only its tint, bevel and sheen over the scene.
+     WebKit draws a filtered layer from its overflow origin, so a viewport
+     scene hanging off the top or left edge would land shifted. Clipping
+     keeps both origins at the surface corner. */
+  .lg-glass-surface > .lg-refraction-background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    transform: translateZ(0);
+  }
+
+  .lg-refraction-background > .lg-refraction-scene {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lg-refraction-scene > * {
+    min-width: 100%;
+    min-height: 100%;
+  }
+
+  /* Position the scene without a transform: WebKit shifts transformed input
+     when the SVG filter combines refracted colour channels. Chromium filters
+     composited layers, so a scroll-driven animation on translate still carries
+     the scene through the scroll, and left/top hold what scrolling leaves unchanged. */
+  .lg-glass-surface[data-lg-refraction-background-space='viewport']
+    > .lg-refraction-background
+    > .lg-refraction-scene {
+    inset: 0 auto auto 0;
+    top: var(--lg-refraction-scene-y, 0px);
+    left: var(--lg-refraction-scene-x, 0px);
+    width: var(--lg-refraction-scene-width, 100vw);
+    height: var(--lg-refraction-scene-height, 100dvh);
+  }
+
+  .lg-glass-surface[data-lg-refraction='soft'] {
+    --lg-surface-blur: calc(var(--lg-surface-blur-base) * 0.9);
+  }
+
+  .lg-glass-surface[data-lg-refraction='strong'] {
+    --lg-surface-blur: calc(var(--lg-surface-blur-base) * 1.12);
+  }
+
+  /* Frost, bevel and sheen. Keep blend modes, masks, filters and opacity off
+     every ancestor of this layer: in Chromium each of them isolates the
+     backdrop and silently turns the blur into a no-op. The layer carries its
+     own rounded shape: Chromium drops the host's rounded clip from a backdrop
+     blur that sits inside another rounded overflow clip, such as a card. The
+     tint is background-color alone, so a consumer's before:bg-* utility
+     recolors the glass and keeps the sheen. Without one, three tokens retune
+     a surface or everything inside it: --lg-surface-tint, the frost's colour
+     as RGB channels (20 20 24 smokes it); --lg-surface-highlight, which scales
+     the light-following highlight and the top sheen (0 turns them off); and
+     --lg-surface-tint-image, gradients laid under both. */
+  .lg-glass-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+
+    background-color: rgb(
+      var(--lg-surface-tint, 255 255 255) / calc(var(--lg-surface-alpha) + var(--lg-surface-lift))
+    );
+    background-image:
+      radial-gradient(
+        circle at calc(var(--lg-light-x) * 100%) calc(var(--lg-light-y) * 100%),
+        rgb(
+          255 255 255 /
+            calc(
+              (var(--lg-light-strength) * 0.1 + var(--lg-highlight-strength) * 0.12) *
+                var(--lg-debug-highlight-scale, 1) * var(--lg-surface-highlight, 1)
+            )
+        ),
+        transparent 65%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(255 255 255 / calc(var(--lg-sheen-alpha) * var(--lg-surface-highlight, 1))),
+        transparent 45%
+      ),
+      var(--lg-surface-tint-image, none);
+    box-shadow: var(--lg-glass-rim);
+
+    -webkit-backdrop-filter: blur(var(--lg-surface-blur)) brightness(var(--lg-glass-brightness))
+      contrast(var(--lg-glass-contrast)) saturate(var(--lg-glass-sat));
+    backdrop-filter: blur(var(--lg-surface-blur)) brightness(var(--lg-glass-brightness))
+      contrast(var(--lg-glass-contrast)) saturate(var(--lg-glass-sat));
+  }
+
+  .lg-glass-surface[data-lg-generated-refraction='true']::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Specular ring. The mask lives on this sibling of the frost layer, never
+     on an ancestor, so it cannot flatten the blur. */
+  .lg-glass-surface::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: var(--lg-rim-width);
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--lg-specular-ring);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* Chromium edge lens: one SVG filter frosts, bends and saturates the
+     backdrop. Its displacement map is measured from the padding box the
+     frost layer fills. */
+  .lg-glass-surface[data-lg-lens='active']::before {
+    backdrop-filter: var(--lg-lens-filter);
+  }
+
+  /* Glass inside glass samples a backdrop the outer layer already saturated,
+     so it adds no saturation of its own. */
+  .lg-glass-surface .lg-glass-surface {
+    --lg-glass-sat: 1;
+    --lg-lens-saturation: 1;
+  }
+
+  .lg-noise {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--lg-noise-image);
+    background-size: 128px 128px;
+    opacity: var(--lg-noise-alpha);
+    /* Static by default to avoid per-frame repaints; opt-in with data-lg-animate-noise="1" on <html>. */
+    animation: none;
+    will-change: auto;
+  }
+
+  [data-lg-animate-noise='1'] .lg-noise {
+    animation: lg-grain 4s steps(10) infinite;
+  }
+
+  [data-lg-reduce-motion='1'] .lg-noise {
+    animation: none !important;
+  }
+
+  /* Light mode glass surface - emphasize refraction, minimize dynamic lighting */
+  [data-lg-theme='light'] .lg-glass-surface {
+    --lg-rim-offset-max: 2px;
+    --lg-rim-ca-alpha: calc(0.05 * var(--lg-debug-ca-scale, 1));
+  }
+
+  /* ============================================
+     Floating layers
+     Dialogs, popovers, toasts and tooltips frost on the element itself, so the
+     material survives their scrolling and their opacity animations. Their
+     denser tint keeps text readable over any backdrop.
+     ============================================ */
+
+  /* Dialogs, popovers, sheets and menus are slabs of glass: the page shows
+     through, dimmed or lifted just enough to keep their text legible, and where
+     Chromium can run the lens their rim bends it. */
+
+  /* Toasts stack in the top-right corner; each glass card keeps its own frost. */
+
+  /* Radix turns selection off inline for the swipe, without the -webkit- prefix Safari needs. */
+
+  /* The dismiss button stands beside the words, not over them. */
+
+  /* ============================================
+     Reduced transparency
+     ============================================ */
+
+  /* Preference guards are !important because consumer utilities outrank every
+     other library default. Restyle them through --lg-opaque-surface and
+     --lg-control-surface, never by undoing the guard. */
+  [data-lg-reduce-transparency='1'] .lg-glass-surface::before {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--lg-opaque-surface) !important;
+    box-shadow: none !important;
+    transform: none;
+  }
+
+  /* The ring keeps its mask and turns into a plain hairline border. */
+  [data-lg-reduce-transparency='1'] .lg-glass-surface::after {
+    background: var(--lg-border);
+  }
+
+  /* The button draws the same hairline as an inset ring. A masked fill would
+     read to contrast checkers as a veil over the label. */
+
+  /* Prominent glass has no fill of its own, so without the glass it is the
+     plain fill. */
+
+  /* Knobs stay solid white instead of turning to clear glass. */
+
+  [data-lg-reduce-transparency='1'] .lg-refraction-background {
+    display: none;
+  }
+
+  /* ============================================
+     Increased contrast: glass dimmed or frosted denser (see the tokens above),
+     edged by a ring in the text colour. The ring is the specular layer, which
+     paints above the frost, so every engine shows it.
+     Forced colors: solid surfaces, real outlines.
+     Both: buttons and fields drop their blur, and controls get outlines in the
+     text colour.
+     ============================================ */
+
+  @media (prefers-contrast: more) {
+    /* A guard like the transparency ones, so their hairline cannot replace it. */
+    .lg-glass-surface::after {
+      background: var(--lg-foreground) !important;
+    }
+
+    /* Dark glass adds no white of its own: presets and hover keep the base veil. */
+    [data-lg-theme='dark'] .lg-glass-surface {
+      --lg-surface-alpha: var(--lg-glass-alpha) !important;
+      --lg-surface-lift: 0 !important;
+    }
+
+    /* Light segmented tracks frost like the other glass, not as a slate well. */
+
+    /* A generated refraction shows its backdrop undimmed, so the pane frosts
+       and dims the page behind it instead. */
+    .lg-refraction-background {
+      display: none;
+    }
+
+    .lg-glass-surface[data-lg-generated-refraction='true']::before {
+      -webkit-backdrop-filter: blur(var(--lg-surface-blur)) brightness(var(--lg-glass-brightness))
+        contrast(var(--lg-glass-contrast)) saturate(var(--lg-glass-sat));
+      backdrop-filter: blur(var(--lg-surface-blur)) brightness(var(--lg-glass-brightness))
+        contrast(var(--lg-glass-contrast)) saturate(var(--lg-glass-sat));
+    }
+
+    /* Badges and alerts keep the solid fill their tone colours are set on. */
+
+    /* Overlays scroll their content, and their ring layer with it, so they
+       carry the ring as an outline that stays on their edge, focused or not. */
+  }
+
+  @media (forced-colors: active) {
+    .lg-glass-surface {
+      outline: 1px solid CanvasText !important;
+      outline-offset: -1px !important;
+    }
+
+    .lg-glass-surface::before {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: var(--lg-opaque-surface) !important;
+    }
+
+    .lg-glass-surface::before {
+      box-shadow: none !important;
+    }
+
+    /* The 1px outline replaces the specular ring. */
+    .lg-glass-surface::after {
+      display: none;
+    }
+
+    .lg-refraction-background {
+      display: none;
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+
+    .lg-lens::after {
+      display: none;
+    }
+
+    /* The switch's knob stays solid instead of turning to clear glass; forced
+       colours paint it with system colours below. */
+
+    .lg-lens {
+      outline: 2px solid CanvasText;
+    }
+
+    /* Focusable surfaces such as tab panels need a ring distinct from the
+       1px surface outline. */
+    .lg-glass-surface:focus-visible {
+      outline: 2px solid CanvasText !important;
+      outline-offset: 2px !important;
+    }
+  }
+
+  /* Forced colors repaint every author color, so the controls whose state is
+     their color opt out and use system colors directly. */
+  @media (forced-colors: active) {
+
+    /* Forced colours strip the fill that gives an avatar its shape. */
+
+    /* A guard, like the transparency ones: the bubbles' glass rules are more
+       specific. */
+
+    /* The list prefix outranks the controls' own later state colors. */
+  }
+
+  /* --- Buttons --- */
+
+  /* Disabled buttons dim their content, never the host: opacity on an ancestor
+     of the frost layer isolates its backdrop and flattens the glass. */
+
+  /* Icons and text sit in one row, spaced by the button's own gap. */
+
+  /* 0. The light the glass lets through, under it. Tinted glass shows it. */
+
+  /* 1. Frost: the only backdrop layer */
+
+  /* 2. Sheen and bevel: top-lit gradient, a gentle fixed highlight and the
+     shared glass bevel */
+
+  /* 3. Shine: hover glow that lights up from within while pressed */
+
+  /* 4. Bloom: a press lights the glass from the fingertip outward. Script
+     places it at the press point and plays it once per press. It stays
+     faint: the slab setting down carries the press, and the light only
+     marks where it landed. */
+
+  /* 5. Rim: the shared specular ring */
+
+  /* Button Variants. A slab's shadow falls straight down from it and draws in
+     as it lowers: a near, sharp contact shadow and a soft one further out. */
+
+  /* Sizes */
+
+  /* ============================================
+     LIGHT THEME - Button Overrides
+     ============================================ */
+
+  /* Prominent: a slab of blue glass. It passes on the light of whatever
+     lies behind it, tinted blue, so the page, the light it lets through and
+     the shadow under it all show in it. The tint caps how bright that light
+     can get, which keeps white text legible over any backdrop. Two classes
+     outrank the light-theme overrides above. */
+
+  /* A pointer lowers the slab like any button and swings its light 50deg over
+     to the top left. */
+
+  /* Under the glass lies the light it lets through: a dim pool, a dark line
+     where the rounded edge turns the light aside and a bright one just inside
+     it where the edge gathers it. It sits a little below the glass, further
+     the higher the glass rests, so a press all but hides it. The pool is dense
+     enough that, should an ancestor cut the glass off from the page (opacity,
+     a filter or a mask), it alone keeps the white label at 4.5:1 over white. */
+
+  /* The face is that light, tinted. Its faint sheen turns with the light. */
+
+  /* In Chromium the edge lens bends the light at the rim, then it is tinted. */
+
+  /* The rim: a dark line at the very edge, where it turns the light aside, a
+     soft sheen under the top, where it faces the light, and a glow along the
+     bottom, where the light the slab carried across leaves it. Set down, the
+     glass gathers more of that light and glows all round. All of it turns
+     with the light: the sheen moves round to the edge facing it and the glow
+     round to the far edge. */
+
+  /* Just inside the dark line, a bright one where the edge gathers the
+     light: strongest along the top, faint at the sides, blue below. It turns
+     with the light, so the bright line moves round to the end facing it and
+     the blue one to the far end. */
+
+  /* Over a pale page the bright line brightens as the light swings over, so
+     it reads as clearly as it does against a dark one. */
+
+  /* Without a backdrop filter the face is the plain fill. */
+
+  /* Input Fields: a recessed glass well */
+
+  /* A focused field fills in and its caret shows where typing goes. It draws no
+     ring: a text field counts as keyboard-focused even when clicked, so a ring
+     would follow every tap. The select trigger has no caret, so keyboard focus
+     still outlines it. */
+
+  /* ============================================
+     Checkbox and radio: a small glass well that fills with the accent, with a
+     mark that draws itself in and back out, so clearing a choice moves as
+     smoothly as making it. Every transition sits on the base rule, never on
+     the checked one, so both directions animate.
+     ============================================ */
+
+  /* Clicking the label toggles the box, so a quick second click must not select its text. The
+     description below it stays selectable. */
+
+  /* The dot springs in and shrinks straight out: the spring would swing it
+     through zero on the way back. */
+
+  /* ============================================
+     Textarea and select: the Input's recessed glass field
+     ============================================ */
+
+  /* ============================================
+     Progress, spinner and skeleton: waiting, told quietly
+     ============================================ */
+
+  .lg-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The whole pill slides in from the left, so its leading end stays round. */
+
+  /* ============================================
+     Alert: tinted glass with the badge's tones. Every tone keeps 4.5:1 text
+     contrast over a pure black or pure white backdrop in both themes.
+     ============================================ */
+
+  /* Dismissing folds the alert to nothing. The alert sits in a one-row grid, and the row shrinks
+     from its content to zero, so its padding and margin go with it and nothing is measured. */
+
+  /* ============================================
+     Avatar: a round photo or coloured initials. A dot or a neighbour cuts
+     the circle away instead of ringing it, so it works on any backdrop.
+     ============================================ */
+
+  /* --lg-avatar-overlap sets how far faces overlap (a fifth of the size by default); the
+     margins and the cut-aways both follow it. */
+
+  /* ============================================
+     Kbd: a keycap with a lit top edge and a dark lip
+     ============================================ */
+
+  /* ============================================
+     Scroll area: native scrolling with a thin glass scrollbar over its edge.
+     The bar shows while the pointer is over the area or it scrolls, rests
+     narrow, and widens under the pointer.
+     ============================================ */
+
+  /* A max-height on the area bounds the viewport as well as a height does. */
+
+  /* A sliver of clear glass: a faint tint of the text colour, a lit rim and a
+     blur of what scrolls beneath it. */
+
+  /* The pointer can catch more than the sliver it sees. */
+
+  /* ============================================
+     Command: a search field over a list that filters as you type. The
+     highlighted row is the menu's, and the list resizes with its results.
+     ============================================ */
+
+  /* ============================================
+     Breadcrumb and pagination: where you are, and the way on
+     ============================================ */
+
+  /* Tabs */
+
+  /* The active trigger is a small raised glass bubble */
+
+  /* The bubble catches the same specular light as the glass around it. */
+
+  /* Once scripts run, one bubble for the whole list moves between triggers
+     and the active trigger stops drawing its own. */
+
+  /* Accordion: the trigger shares the content card's corner radius */
+
+  /* A text field with its label and hint. A span, so a field may sit inside a label or a
+     line of text. */
+
+  /* The close button in a dialog's or a sheet's top corner. */
+
+  /* ============================================
+     Enter and exit motion. Radix keeps a closing layer mounted until its exit
+     animation ends; the reduced motion guards above cut both to zero. The
+     keyframes move scale and translate, never transform, so they compose
+     with positioning and with a sheet's drag offset.
+     ============================================ */
+
+  /* A layer grows out of whatever opened it. --lg-pop-x and --lg-pop-y hold the last few pixels
+     of its travel, away from its trigger; a dialog keeps its own centring in them and rises. */
+
+  /* A tip settles in from the side it opens toward and fades on the way out. Moving from one
+     trigger to the next skips the entrance, so the tip follows the pointer instead of restarting. */
+
+  /* A toast slides in from the side it will leave toward and back out when it goes: the side of
+     its swipe direction, the right unless the provider says otherwise. The slide is on the list
+     item and the fade on the glass itself: opacity on an ancestor of the frost would turn its blur
+     off until the animation ended. A swipe drags it and a fling sends it on its way. */
+
+  /* The card opens and closes like a curtain. Height and padding move, opacity does not, for
+     the same reason as the toast: the card's frost sits in a child layer. */
+
+  /* ============================================
+     Switch: a pill track and a white knob that turns to clear glass while it
+     is held, the way the system toggle does
+     ============================================ */
+
+  /* Held, the knob swells past the track into a lens of clear glass. Through it the
+     track and what lies around it show a little smaller, and they bend at the rim. Lit
+     from the top left, the rim takes the track's colour, heavier along the bottom and
+     right where the light leaves the glass, and glints on the left. A soft glow in the
+     same colour lies around it. After a flip it stays this size and glass while it
+     slides, and only then shrinks back. */
+
+  /* The lens reaches a margin past the knob so its rim has track to bend in, and cuts the
+     filtered view back to the knob, half a pixel inside so the rim's highlight covers the
+     copy's edge. A clip on the filtered element itself would let Chromium draw the
+     filter's margin outside it. It is hidden at rest, so the filter only runs while the
+     knob is glass. */
+
+  /* The view is laid out at --lg-switch-lens-scale times the lens and scaled back down on
+     its own layer, so engines that filter at layout resolution bend it smoothly too.
+     WebKit draws a filtered layer from its overflow origin, so the view clips its own
+     overflow on a composited layer. It is filled with the colour behind the switch,
+     which the component reads when the knob is pressed, so the real track under the
+     knob stays hidden. */
+
+  /* The scene under the lens, around the knob's centre. It undoes the knob's swell with
+     the same timing, and shows what lies under the knob at --lg-switch-minify of its
+     size. */
+
+  /* The track as it lies under the knob, at the lens's scale: the knob's slide is undone
+     with the same timing, so the copy stays put while the knob passes over it. */
+
+  /* ============================================
+     Slider: a thin track, an accent fill and the same capsule knob
+     ============================================ */
+
+  /* Radix focuses the thumb it drags, so only that one turns to glass. */
+
+  /* ============================================
+     Segmented control: one raised bubble slides between equal segments.
+     :has() counts the segments and finds the checked one, so the bubble is
+     placed before any script runs. Up to six segments.
+     ============================================ */
+
+  /* --lg-segmented-width (fit-content for a track sized to its labels), --lg-segmented-track
+     (the light theme's well), --lg-segmented-weight and --lg-bubble-saturate retune it from
+     any rule, whatever its specificity. */
+
+  /* Light glass on a white page would hide the white bubble, so the track
+     sinks into a faint slate well. */
+
+  /* Once measured, script owns the bubble. It springs each edge toward the
+     selected item and writes --lg-lift while the bubble travels or is held,
+     which turns it into clearer glass that floats higher. */
+
+  /* ============================================
+     Badge: a small frosted capsule. Every tone keeps 4.5:1 text contrast
+     over a pure black or pure white backdrop in both themes.
+     ============================================ */
+
+  /* A dot with its own tone keeps the badge's fill and words. */
+
+  /* ============================================
+     Dock: a glass shelf under a row of icons that name themselves on hover
+     ============================================ */
+
+  /* A consumer's icon dimensions take precedence over the full-size app artwork. */
+
+  /* Touch browsers keep a tapped item hovered until the next tap elsewhere, so only a pointer
+     that hovers shows the label. */
+
+  /* ============================================
+     Sheet: a glass card that slides in from an edge. A bottom sheet can be
+     dragged down by its grabber to dismiss it.
+     ============================================ */
+
+  /* ============================================
+     Menu: a frosted list with a soft lozenge under the highlighted row
+     ============================================ */
+
+  /* ============================================
+     Lens: a draggable magnifier. Its view repeats the stage content, zoomed
+     around the lens center and bent at the rim by the generated refraction
+     filter where the engine supports it.
+     ============================================ */
+
+  .lg-lens-stage {
+    position: relative;
+    /* Focus must not scroll the padded lens view and shift the content beneath it. */
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  .lg-lens {
+    --lg-lens-size: 10rem;
+    --lg-lens-zoom: 1.6;
+    --lg-lens-fill: var(--lg-bg);
+    --lg-lens-margin: 0px;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: var(--lg-lens-size);
+    height: var(--lg-lens-size);
+    border-radius: 50%;
+    box-shadow:
+      0 14px 34px -10px rgb(0 0 0 / 0.5),
+      0 2px 8px rgb(0 0 0 / 0.22);
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    translate: calc(var(--lg-lens-x, 0px) - var(--lg-lens-size) / 2)
+      calc(var(--lg-lens-y, 0px) - var(--lg-lens-size) / 2);
+    transition:
+      scale 320ms var(--lg-spring),
+      box-shadow 200ms ease;
+  }
+
+  .lg-lens:active {
+    box-shadow:
+      0 22px 44px -12px rgb(0 0 0 / 0.55),
+      0 4px 12px rgb(0 0 0 / 0.24);
+    cursor: grabbing;
+    scale: 1.04;
+  }
+
+  .lg-lens:focus-visible {
+    outline: 2px solid var(--lg-focus-ring);
+    outline-offset: 3px;
+  }
+
+  /* The view reaches a margin past the lens so the rim filter has content to bend in.
+     WebKit draws a filtered layer from its overflow origin, so the view clips its own
+     overflow on a composited layer and is cut back to the lens by clip-path. */
+  .lg-lens-view {
+    position: absolute;
+    inset: calc(var(--lg-lens-margin) * -1);
+    overflow: hidden;
+    background: var(--lg-lens-fill);
+    clip-path: circle(calc(var(--lg-lens-size) / 2));
+    pointer-events: none;
+    transform: translateZ(0);
+  }
+
+  .lg-lens-scene {
+    position: absolute;
+    top: var(--lg-lens-margin);
+    left: var(--lg-lens-margin);
+    width: var(--lg-lens-stage-width, 100%);
+    height: var(--lg-lens-stage-height, 100%);
+    transform-origin: 0 0;
+    translate: calc(var(--lg-lens-size) / 2 - var(--lg-lens-x, 0px) * var(--lg-lens-zoom))
+      calc(var(--lg-lens-size) / 2 - var(--lg-lens-y, 0px) * var(--lg-lens-zoom));
+    scale: var(--lg-lens-zoom);
+  }
+
+  /* Bevel and sheen over the view, then the specular ring on top. */
+  .lg-lens::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.22), transparent 42%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 50%);
+    box-shadow:
+      inset 0 0 22px -6px rgb(255 255 255 / 0.5),
+      inset 2px 3px 1px -2px rgb(255 255 255 / 0.9),
+      inset -2px -3px 1px -2px rgb(255 255 255 / 0.55),
+      inset 0 -10px 18px -10px rgb(0 0 0 / 0.3);
+  }
+
+  .lg-lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom right,
+      rgb(255 255 255 / 0.9),
+      rgb(255 255 255 / 0.16) 36% 64%,
+      rgb(255 255 255 / 0.5)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* ============================================
+     GLASS SCENE
+     One WebGL canvas draws every registered glass element in the scene as a
+     single refracting body. The canvas shows only once it has drawn; before
+     that, and whenever WebGL2 is missing, lost or switched off, every element
+     keeps its CSS glass. data-lg-scene="active" marks an element whose
+     material the canvas has taken over.
+     ============================================ */
+
+  /* The backdrop and the canvas sit below the scene's children. Their wrapper
+     adds no box, so they stack as before, except over a viewport backdrop
+     (below). */
+
+  /* A painted backdrop is a canvas, which keeps its own size unless told to fill the scene. */
+
+  /* A viewport backdrop holds still while the page scrolls the glass across
+     it, as background-attachment: fixed does. clip-path keeps it inside the
+     scene without becoming its containing block, and the canvas reads where
+     the layer sits, so the glass bends the backdrop that shows beside it. */
+
+  /* The two layers share one box below the children, so the fixed backdrop
+     itself keeps a z-index of auto: over a fixed backdrop with a negative
+     z-index, iOS Safari paints the status bar solid and cuts the page off in a
+     hard line beneath it. */
+
+  /* Each element hands the canvas the same material its CSS glass shows,
+     and the faintest colour of its text, which the face keeps legible. The
+     canvas frosts over a disk, which spreads light as far as a blur of half
+     its radius. A tenth of the surface blur keeps the shapes behind the glass
+     sharp, so its rim has something to bend. Milk-white frost hides them and
+     the glass reads as acrylic. */
+
+  /* The dock shelf carries no text, so it keeps its full colour. */
+
+  /* A button on a pane the canvas draws sits on glass already. It keeps its
+     frost but neither bends nor saturates that face again, which would undo
+     the face's legible range. A prominent button keeps its tint, which its
+     label is set on, and drops only the lens. */
+
+  /* Glass nested in a scene's glass, like a segmented track, keeps its frost
+     and edges but casts no shadow, and its tint moves away from the pane's
+     text: darker under light text, lighter under dark text. On the canvas,
+     text on it keeps at least the contrast the face promised; the CSS glass
+     looks the same, so nothing changes when the canvas takes over. */
+
+  /* A plain piece of glass for scenes: a droplet, lens or pebble. Outside a
+     scene, or before the canvas draws, it shows as frosted CSS glass. */
+
+  /* The system setting also protects components installed without a provider,
+     including their first paint. An explicit provider choice takes precedence. */
+  @media (prefers-reduced-transparency: reduce) {
+    :root:not([data-lg-reduce-transparency='0']) {
+      --lg-glass-blur: 0px;
+      --lg-glass-alpha: 0.95;
+      --lg-noise-alpha: 0.01;
+      --lg-glass-contrast: 1;
+      --lg-glass-sat: 1;
+      --lg-glass-brightness: 1;
+      --lg-refraction-scale: 0;
+      --lg-lens-depth: 0;
+      --lg-opaque-surface: #2c2c2e;
+      --lg-control-surface: #3a3a3c;
+      --lg-control-surface-hover: #48484a;
+      --lg-track: #48484a;
+    }
+
+    :root[data-lg-theme='light']:not([data-lg-reduce-transparency='0']) {
+      --lg-opaque-surface: #ffffff;
+      --lg-control-surface: #f0f0f2;
+      --lg-control-surface-hover: #e3e3e7;
+      --lg-track: #e6e6e9;
+    }
+
+    :root:not([data-lg-reduce-transparency='0']) .lg-glass-surface::before {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: var(--lg-opaque-surface) !important;
+      box-shadow: none !important;
+      transform: none;
+    }
+
+    :root:not([data-lg-reduce-transparency='0'])
+      :is(.lg-glass-surface)::after {
+      background: var(--lg-border);
+    }
+
+    :root:not([data-lg-reduce-transparency='0']) :is(.lg-refraction-background) {
+      display: none;
+    }
+  }
+}
