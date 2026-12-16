@@ -77,6 +77,8 @@ export function NotchedProjectCard({
             <img
               src={image}
               alt={imageAlt}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-top transition-[scale] duration-500 group-hover:scale-[1.04]"
             />
             {badge && (

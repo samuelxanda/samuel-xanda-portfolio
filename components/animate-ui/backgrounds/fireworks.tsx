@@ -298,7 +298,7 @@ function FireworksBackgroundContent({
       const width = container.offsetWidth;
       const height = container.offsetHeight;
       if (!width || !height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       maxX = window.innerWidth;
       maxY = maxX * (height / width);
       canvas.width = Math.max(1, Math.round(width * dpr));

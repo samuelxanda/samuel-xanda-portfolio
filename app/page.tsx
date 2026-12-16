@@ -20,7 +20,7 @@ const PROJECTS = [
     title: "SalonPro",
     description:
       "A salon management platform for Rwandan salons. Appointments, clients, staff, and payments in RWF, with MTN MoMo, Airtel Money, and WhatsApp reminders.",
-    image: "/projects/salonpro.png",
+    image: "/projects/salonpro.webp",
     alt: "Screenshot of SalonPro",
     href: "https://salonpro.me/",
   },
@@ -29,7 +29,7 @@ const PROJECTS = [
     title: "StockFlow",
     description:
       "Inventory for retail shops and warehouses. Catch low stock early, keep every location in sync, and trace stock changes without spreadsheets.",
-    image: "/projects/stockflow.png",
+    image: "/projects/stockflow.webp",
     alt: "Screenshot of StockFlow",
     href: "https://stockflow-two-livid.vercel.app/",
   },
@@ -38,7 +38,7 @@ const PROJECTS = [
     title: "Creative Rock",
     description:
       "A furniture storefront for Creative Rock in Kigali. Shoppers browse the collection, then reach the shop through Shop, About, and Contact.",
-    image: "/projects/creative-rock.jpg",
+    image: "/projects/creative-rock.webp",
     alt: "Screenshot of Creative Rock",
     href: "https://creative-rock.vercel.app/",
   },
@@ -47,7 +47,7 @@ const PROJECTS = [
     title: "Youth Innovators Hub",
     description:
       "A platform for youth to practice their tech skills and collaborate with each other. We successfully hosted 3 events and onboarded over 300 student users.",
-    image: "/projects/youth-innovators.jpg",
+    image: "/projects/youth-innovators.webp",
     alt: "Screenshot of Youth Innovators Hub",
     href: "https://youthinnovatorshub.netlify.app/",
   },
@@ -56,7 +56,7 @@ const PROJECTS = [
     title: "Chefera",
     description:
       "A private chef booking platform that connects users with professional chefs for personalized dining experiences at home. Implemented user-friendly UI/UX designs that enhanced customer satisfaction by 30%.",
-    image: "/projects/bookchef.jpg",
+    image: "/projects/bookchef.webp",
     alt: "Screenshot of Chefera",
     href: "https://chefera.netlify.app/",
   },
@@ -65,7 +65,7 @@ const PROJECTS = [
     title: "FlameStop Fire Solution",
     description:
       "A fire safety solution for installing and monitoring fire extinguishers in residential and commercial buildings. Improved user engagement by 25% through intuitive design and seamless navigation.",
-    image: "/projects/flamestop.jpg",
+    image: "/projects/flamestop.webp",
     alt: "Screenshot of FlameStop Fire Solution",
     href: "https://flamestopfiresolution.com/",
   },
@@ -74,7 +74,7 @@ const PROJECTS = [
     title: "Enoben Catering",
     description:
       "A catering service platform that allows users to browse menus, place orders, and manage bookings online. Enhanced the visual appeal and usability, leading to a 20% increase in customer retention.",
-    image: "/projects/enoben.jpg",
+    image: "/projects/enoben.webp",
     alt: "Screenshot of Enoben Catering",
     href: "https://enobencatering.netlify.app/",
   },
