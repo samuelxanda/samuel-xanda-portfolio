@@ -3,6 +3,7 @@ import { FireworksBackground } from "@/components/animate-ui/backgrounds/firewor
 import MobileRole, { DeskRole } from "@/components/mobile-role";
 import { HeroEntrance } from "@/components/reveal";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import Waves from "@/components/Waves";
 
 const HERO_FIREWORK_COLORS = ["#f6f1eb", "#ffd0c4", "#ffe8a3", "#ffffff"];
 
@@ -151,6 +152,21 @@ export default function Home() {
       </section>
 
       <section className="work" id="projects" aria-labelledby="work-title">
+        <div className="work-waves" aria-hidden="true">
+          <div className="work-waves-pin">
+            <Waves
+              lineColor="#f6f1eb"
+              accentColor="#ffffff"
+              spacing={10}
+              amplitude={32}
+              twist={1}
+              speed={1}
+              mouseRadius={175}
+              mouseStrength={1}
+              opacity={0.32}
+            />
+          </div>
+        </div>
         <div className="work-stage">
           <h2 className="work-script" id="work-title">
             Featured project:

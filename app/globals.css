@@ -482,6 +482,19 @@
   color: #af1516;
 }
 
+/* The section is several screens tall; the pin keeps the canvas viewport-sized. */
+.work-waves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.work-waves-pin {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
 .work-stage {
   position: relative;
   z-index: 1;
