@@ -444,22 +444,23 @@
 
 .work {
   position: relative;
-  background: #af1516;
-  color: #f6f1eb;
-  --background: #af1516;
-  --foreground: #f6f1eb;
-  --muted-foreground: color-mix(in srgb, #f6f1eb 82%, #af1516);
-  --secondary: #8d1012;
-  --secondary-foreground: #f6f1eb;
-  --primary: #f6f1eb;
-  --primary-foreground: #af1516;
-  --ring: #f6f1eb;
+  /* Pure sky: the CloudShader canvas paints the backdrop, this is the fallback. */
+  background: #8cbfe8;
+  color: #0b2239;
+  --background: #8cbfe8;
+  --foreground: #0b2239;
+  --muted-foreground: color-mix(in srgb, #0b2239 72%, #8cbfe8);
+  --secondary: #0b2239;
+  --secondary-foreground: #f6f8fc;
+  --primary: #0b2239;
+  --primary-foreground: #f6f8fc;
+  --ring: #0b2239;
 }
 
 .work-card {
-  color: #f6f1eb;
-  --foreground: #f6f1eb;
-  --muted-foreground: color-mix(in srgb, #f6f1eb 78%, #af1516);
+  color: #0b2239;
+  --foreground: #0b2239;
+  --muted-foreground: color-mix(in srgb, #0b2239 70%, #ffffff);
 }
 
 .work-card-glass {
@@ -470,16 +471,29 @@
 }
 
 .work-card .notch-arrow {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  color: #f6f1eb;
+  background: rgba(11, 34, 57, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #f6f8fc;
 }
 
 .work-card:hover .notch-arrow,
 .work-card:focus-visible .notch-arrow {
-  background: #f6f1eb;
-  color: #af1516;
+  background: #0b2239;
+  color: #ffffff;
+}
+
+/* The section is several screens tall; the pin keeps the sky viewport-sized. */
+.work-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.work-sky-pin {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
 }
 
 .work-stage {

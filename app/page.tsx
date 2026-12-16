@@ -3,6 +3,7 @@ import { FireworksBackground } from "@/components/animate-ui/backgrounds/firewor
 import MobileRole, { DeskRole } from "@/components/mobile-role";
 import { HeroEntrance } from "@/components/reveal";
 import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+import { CloudShader } from "@/components/ui/cloud-shader";
 
 const HERO_FIREWORK_COLORS = ["#f6f1eb", "#ffd0c4", "#ffe8a3", "#ffffff"];
 
@@ -151,6 +152,11 @@ export default function Home() {
       </section>
 
       <section className="work" id="projects" aria-labelledby="work-title">
+        <div className="work-sky" aria-hidden="true">
+          <div className="work-sky-pin">
+            <CloudShader className="h-full w-full" count={6} speed={1} />
+          </div>
+        </div>
         <div className="work-stage">
           <h2 className="work-script" id="work-title">
             Featured project:

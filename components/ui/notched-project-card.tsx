@@ -112,7 +112,7 @@ export function NotchedProjectCard({
 
         <h3 className="mt-5 text-2xl font-medium tracking-tight text-foreground">{title}</h3>
         {description && (
-          <p className="mt-2 text-[15px] leading-[1.65] text-[#f6f1eb]">{description}</p>
+          <p className="mt-2 text-[15px] leading-[1.65] text-foreground">{description}</p>
         )}
       </GlassSurface>
     </a>
