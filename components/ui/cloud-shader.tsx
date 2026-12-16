@@ -293,32 +293,15 @@ export const CloudShader = ({
     };
 
     let frame = 0;
-    let running = true;
+    let onScreen = true;
+    let tabVisible =
+      typeof document === "undefined" || document.visibilityState === "visible";
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      const w = Math.max(1, Math.floor(width * dpr));
-      const h = Math.max(1, Math.floor(height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      gl.viewport(0, 0, w, h);
-      gl.uniform2f(loc.res, w, h);
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
-
     const start = performance.now();
-    const draw = (now: number) => {
-      if (!running) return;
+
+    const renderFrame = (now: number) => {
       const p = paramsRef.current;
       const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * p.speed;
       const cloud = parseHex(p.cloudColor);
@@ -331,15 +314,78 @@ export const CloudShader = ({
       gl.uniform3f(loc.skyTop, skyTop[0], skyTop[1], skyTop[2]);
       gl.uniform3f(loc.skyBottom, skyBottom[0], skyBottom[1], skyBottom[2]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
+    // Only animate when visible on screen, the tab is focused, and the user
+    // has not asked for reduced motion. A static image needs just one frame.
+    const active = () => onScreen && tabVisible && !reduceMotion;
+
+    const loop = (now: number) => {
+      if (!active()) {
+        frame = 0;
+        return;
+      }
+      renderFrame(now);
+      frame = requestAnimationFrame(loop);
+    };
+
+    const kick = () => {
+      if (frame || !active()) return;
+      frame = requestAnimationFrame(loop);
+    };
+
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const w = Math.max(1, Math.floor(width * dpr));
+      const h = Math.max(1, Math.floor(height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(loc.res, w, h);
+      renderFrame(performance.now()); // keep a correct still frame while paused
+      kick();
+    };
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    resize();
+
+    const io =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              onScreen = entries[0]?.isIntersecting ?? true;
+              if (onScreen) kick();
+              else stop();
+            },
+            { threshold: 0 },
+          );
+    io?.observe(canvas);
+
+    const onVisibility = () => {
+      tabVisible = document.visibilityState === "visible";
+      if (tabVisible) kick();
+      else stop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    kick();
 
     return () => {
-      running = false;
-      cancelAnimationFrame(frame);
+      stop();
       observer.disconnect();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vert);
