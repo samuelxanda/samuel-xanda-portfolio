@@ -8,7 +8,9 @@ const CORNER_ANGLES = [0, 90, 180, 270];
 const QUARTER = Math.PI / 2;
 
 const spring = (state, goal, stiffness, damping, dt) => {
-  const steps = 2;
+  // Fixed sub-steps (<= ~8ms each) keep the integration stable and identical
+  // at any frame rate, so the result depends on elapsed time, not on fps.
+  const steps = Math.max(1, Math.ceil(dt / 0.008));
   const h = dt / steps;
   for (let i = 0; i < steps; i++) {
     state.v += (stiffness * (goal - state.x) - damping * state.v) * h;
@@ -120,7 +122,7 @@ const TargetCursor = ({
     const frame = now => {
       raf = 0;
       const s = settingsRef.current;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
       last = now;
 
       if (target && !target.isConnected) lockOn(null);
@@ -162,10 +164,17 @@ const TargetCursor = ({
         pointer.seen = pointer.inside;
       }
 
-      const follow = locked ? snapK : 2200;
-      const followC = locked ? snapC : 2 * Math.sqrt(2200);
-      spring(centerX, goalX, follow, followC, dt);
-      spring(centerY, goalY, follow, followC, dt);
+      if (locked) {
+        // Only ease while expanding around a target; follow spring stays tight.
+        spring(centerX, goalX, snapK, snapC, dt);
+        spring(centerY, goalY, snapK, snapC, dt);
+      } else {
+        // Free cursor: pin dead-on to the pointer, no trailing, no lag.
+        centerX.x = goalX;
+        centerX.v = 0;
+        centerY.x = goalY;
+        centerY.v = 0;
+      }
       spring(halfW, goalW, snapK, snapC, dt);
       spring(halfH, goalH, snapK, snapC, dt);
       spring(radius, goalR, snapK, 2 * snapW, dt);
@@ -262,6 +271,13 @@ const TargetCursor = ({
       if (!pointer.inside) {
         pointer.inside = true;
         hideCursor();
+      }
+      // Pin the dot to the pointer immediately, without waiting for the next
+      // animation frame, so the cursor indicator has zero perceptible latency.
+      const dot = dotRef.current;
+      if (dot) {
+        const dotScale = 1 - press.x * 0.35;
+        dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0) translate(-50%, -50%) scale(${dotScale.toFixed(3)})`;
       }
       lockOn(findTarget(pointer.x, pointer.y, event.target));
       wake();
